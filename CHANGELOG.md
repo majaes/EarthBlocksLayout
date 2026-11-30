@@ -5,6 +5,12 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-30
+
+### Changed
+- New plugin icon (two glass blocks with a landscape).
+- One-line description shortened to 50 characters so that anbmng.com can use it as the plugin tagline.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

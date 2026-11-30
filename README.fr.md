@@ -5,7 +5,7 @@ sur une feuille de papier texturée, en un clic, avec un aperçu en direct du mo
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![Licence : GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.3.0-orange)
+![Version](https://img.shields.io/badge/version-0.3.1-orange)
 ![Langues : EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[English version](README.md)*
