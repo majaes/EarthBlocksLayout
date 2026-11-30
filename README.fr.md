@@ -5,7 +5,7 @@ sur une feuille de papier texturée, en un clic, avec un aperçu en direct du mo
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![Licence : GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.2.1-orange)
+![Version](https://img.shields.io/badge/version-0.2.2-orange)
 ![Langues : EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[English version](README.md)*
@@ -95,8 +95,12 @@ Astuce : pour l'effet 3D, placez l'ombrage du MNT au-dessus de la palette en mod
 
 ## Crédits et licence
 
-Créé et maintenu par **ANABA MANGA** ([@majaes](https://github.com/majaes)). Le style « Earth Blocks » et les images
-de fond viennent d'un projet ArcGIS Pro ; le terrain des captures d'écran est synthétique.
+Créé et maintenu par **ANABA MANGA** ([@majaes](https://github.com/majaes)).
+
+**Inspiration** : le style « Earth Blocks » s'inspire du projet ArcGIS Pro
+[Earth Blocks](https://www.arcgis.com/home/item.html?id=226757e0ebb64354a0d084fd01d1812a#overview) de **John Nelson** ([page de l'auteur](https://www.esri.com/arcgis-blog/author/j_nelson)). L'extension QGIS est une
+implémentation indépendante, sans affiliation ni approbation de John Nelson ou d'Esri ; il n'a publié ni extension ni
+code source pour ce projet. Le terrain des captures d'écran est synthétique.
 
 Earth Blocks Layout est un logiciel libre publié sous
 [licence GNU GPL v3 ou ultérieure](https://www.gnu.org/licenses/gpl-3.0.html), voir [LICENSE](LICENSE).

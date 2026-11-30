@@ -5,6 +5,11 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-30
+
+### Added
+- Credit to John Nelson's ArcGIS Pro "Earth Blocks" project, which inspired the look (About tab, README, metadata).
+
 ## [0.2.1] - 2026-11-30
 
 ### Fixed

@@ -10,6 +10,8 @@ REPO = "https://github.com/majaes/EarthBlocksLayout"
 TRACKER = REPO + "/issues"
 DOCS = REPO + "#readme"
 CHANGELOG = REPO + "/blob/main/CHANGELOG.md"
+ITEM_URL = "https://www.arcgis.com/home/item.html?id=226757e0ebb64354a0d084fd01d1812a#overview"
+BLOG_URL = "https://www.esri.com/arcgis-blog/author/j_nelson"
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 DEVELOPER = "ANABA MANGA"
 DEVELOPER_PROFILE = "https://github.com/majaes"
@@ -46,6 +48,9 @@ def about_html(lang):
 <li>{l_changelog} : <a href="{changelog}">CHANGELOG.md</a></li>
 </ul>
 
+<h3>{h_inspiration}</h3>
+<p>{inspiration}</p>
+
 <h3>{h_license}</h3>
 <p>{license}</p>
 
@@ -74,6 +79,14 @@ def about_html(lang):
         docs=DOCS,
         l_changelog=t("Changes", "Historique des versions"),
         changelog=CHANGELOG,
+        h_inspiration=t("Inspiration", "Inspiration"),
+        inspiration=t(
+            "The Earth Blocks look is inspired by the ArcGIS Pro project <a href=\"%s\">Earth Blocks</a> by "
+            "<b>John Nelson</b> (<a href=\"%s\">author page</a>). This plugin is an independent implementation, "
+            "not affiliated with or endorsed by him or Esri." % (ITEM_URL, BLOG_URL),
+            "Le style Earth Blocks s'inspire du projet ArcGIS Pro <a href=\"%s\">Earth Blocks</a> de "
+            "<b>John Nelson</b> (<a href=\"%s\">page de l'auteur</a>). Cette extension est une implémentation "
+            "indépendante, sans affiliation ni approbation de sa part ni d'Esri." % (ITEM_URL, BLOG_URL)),
         h_license=t("License", "Licence"),
         license=t("Free software, <a href=\"%s\">GNU GPL v3 or later</a>." % LICENSE_URL,
                   "Logiciel libre, <a href=\"%s\">GNU GPL v3 ou ultérieure</a>." % LICENSE_URL),

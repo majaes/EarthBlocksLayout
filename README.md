@@ -5,7 +5,7 @@ of paper, in one click, with a live preview of the chosen preset.
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![License: GPL v3+](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.2.1-orange)
+![Version](https://img.shields.io/badge/version-0.2.2-orange)
 ![Languages: EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[Version française](README.fr.md)*
@@ -88,8 +88,12 @@ Tip: for the 3D look, put the DEM hillshade above the colour palette with the *M
 
 ## Credits and license
 
-Created and maintained by **ANABA MANGA** ([@majaes](https://github.com/majaes)). The "Earth Blocks" look and the
-overlay images come from an ArcGIS Pro project; the example terrain in the screenshots is synthetic.
+Created and maintained by **ANABA MANGA** ([@majaes](https://github.com/majaes)).
+
+**Inspiration**: the "Earth Blocks" look is inspired by the ArcGIS Pro project
+[Earth Blocks](https://www.arcgis.com/home/item.html?id=226757e0ebb64354a0d084fd01d1812a#overview) by **John Nelson** ([author page](https://www.esri.com/arcgis-blog/author/j_nelson)). The QGIS plugin is an independent
+implementation, not affiliated with or endorsed by John Nelson or Esri; he published no plugin or source code for it.
+The example terrain in the screenshots is synthetic.
 
 Earth Blocks Layout is free software released under the
 [GNU General Public License v3 or later](https://www.gnu.org/licenses/gpl-3.0.html), see [LICENSE](LICENSE).
