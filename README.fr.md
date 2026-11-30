@@ -5,7 +5,7 @@ sur une feuille de papier texturée, en un clic, avec un aperçu en direct du mo
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![Licence : GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.2.2-orange)
+![Version](https://img.shields.io/badge/version-0.3.0-orange)
 ![Langues : EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[English version](README.md)*
@@ -38,7 +38,7 @@ Le modèle **portrait** (3 blocs) :
 
 - **Panneau ancré** à droite de la fenêtre QGIS, ouvert depuis le bouton de la barre d'outils ou depuis
   *Extensions ▸ Earth Blocks Layout*. Il s'ouvre aussi une fois juste après l'installation.
-- **Cinq modèles** : 1 bloc, 2 blocs, 3 blocs, 3 blocs portrait, 4 blocs, en **beige** ou en **bleu**.
+- **Cinq modèles** : 1 bloc, 2 blocs, 3 blocs, 3 blocs portrait, 4 blocs, en **beige**, **bleu**, **ardoise**, **sauge** ou **perle**.
 - **Aperçu en direct** du modèle et de la couleur choisis ; les zones grises sont les blocs où vos cartes apparaîtront.
 - **Textes** : titre, sous-titre et crédits, placés au-dessus des blocs quel que soit le modèle.
 - **Couches par bloc** : chaque bloc affiche toutes les couches visibles du projet, ou une sélection (un onglet par

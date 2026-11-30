@@ -20,7 +20,13 @@ from . import presets
 MM = Qgis.LayoutUnit.Millimeters
 POINTS = Qgis.RenderUnit.Points
 
-TEXT_COLORS = {"beige": QColor(106, 41, 35), "bleu": QColor(35, 52, 82)}
+TEXT_COLORS = {
+    "beige": QColor(106, 41, 35),
+    "bleu": QColor(35, 52, 82),
+    "ardoise": QColor(232, 237, 246),
+    "sauge": QColor(47, 74, 58),
+    "perle": QColor(39, 50, 74),
+}
 
 
 class BuildOptions(object):

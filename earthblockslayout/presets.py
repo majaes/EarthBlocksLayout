@@ -49,7 +49,7 @@ PRESET_LABELS = [
     ("4_blocs", "4 blocks (landscape)"),
 ]
 
-COLORS = [("beige", "Beige"), ("bleu", "Blue")]
+COLORS = [("beige", "Beige"), ("bleu", "Blue"), ("ardoise", "Slate"), ("sauge", "Sage"), ("perle", "Pearl")]
 
 BACKGROUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backgrounds")
 

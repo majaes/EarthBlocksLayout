@@ -5,6 +5,12 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+### Added
+- Three new colour themes for all five presets: **slate** (dark), **sage** and **pearl** (light, clean). The overlay
+  images are original artwork generated for this plugin (about 1.5 MB more).
+
 ## [0.2.2] - 2026-11-30
 
 ### Added

@@ -5,7 +5,7 @@ of paper, in one click, with a live preview of the chosen preset.
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![License: GPL v3+](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.2.2-orange)
+![Version](https://img.shields.io/badge/version-0.3.0-orange)
 ![Languages: EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[Version française](README.fr.md)*
@@ -37,7 +37,7 @@ The **portrait** preset (3 blocks):
 
 - **Docked panel** on the right of the QGIS window, opened from the toolbar button or from *Plugins ▸ Earth Blocks
   Layout*. It also opens once right after installation.
-- **Five presets**: 1 block, 2 blocks, 3 blocks, 3 blocks portrait, 4 blocks, in **beige** or **blue**.
+- **Five presets**: 1 block, 2 blocks, 3 blocks, 3 blocks portrait, 4 blocks, in **beige**, **blue**, **slate**, **sage** or **pearl**.
 - **Live preview** of the chosen preset and colour; the grey areas are the blocks where your maps will show.
 - **Texts**: title, subtitle and credits, placed above the blocks whatever the preset.
 - **Layers per block**: every block shows all visible layers of the project, or a chosen subset (one tab per block).

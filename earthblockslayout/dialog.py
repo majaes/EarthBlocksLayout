@@ -21,7 +21,8 @@ from .about import about_html
 from .i18n import tr
 
 PREVIEW_BOX = (320, 190)   # the preview fits in this box (landscape and portrait pages)
-SWATCHES = {"beige": QColor(236, 210, 172), "bleu": QColor(70, 105, 160)}
+SWATCHES = {"beige": QColor(236, 210, 172), "bleu": QColor(70, 105, 160), "ardoise": QColor(34, 41, 56),
+            "sauge": QColor(190, 206, 182), "perle": QColor(236, 239, 245)}
 
 
 def _theme_icon(*names):
