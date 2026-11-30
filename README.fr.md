@@ -29,7 +29,7 @@ n'envoie aucune requête.
 ## Utilisation
 
 1. Ouvrez votre projet (MNT, ombrage, palette...) et cadrez la vue dans le canevas principal.
-2. *Extensions > Earth Blocks Layout > Créer une mise en page Earth Blocks...*
+2. Cliquez sur le bouton Earth Blocks Layout de la barre d'outils (ou *Extensions > Earth Blocks Layout*) : un panneau s'ancre à droite (onglets Paramètres, Journal, À propos).
 3. Choisissez le modèle et la couleur, saisissez les textes, choisissez éventuellement les couches de chaque bloc,
    puis *Créer la mise en page*.
 4. Dans le Gestionnaire de mises en page, sélectionnez un bloc et réglez étendue / échelle / couches dans

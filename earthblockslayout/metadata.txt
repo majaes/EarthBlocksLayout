@@ -5,7 +5,7 @@ qgisMaximumVersion=4.99
 supportsQt6=True
 description=Build "Earth Blocks" print layouts: relief maps shown inside glass blocks lying on paper (1 to 4 blocks, beige or blue)
 about=Earth Blocks Layout creates ready-to-use print layouts in which your maps appear inside rounded, glass-like blocks lying on a textured sheet of paper. Choose a preset (1, 2, 3 or 4 blocks, landscape or portrait), a colour theme (beige or blue), type a title, a subtitle and credits, optionally pick the layers shown in each block, and the plugin builds the layout from the current map canvas. A transparent overlay image is placed above the map frames, so the maps show through the blocks with rounded corners, shadows and reflections. Each map stays a normal layout map: change its extent, scale or layers in the Layout Designer. Works with QGIS 3.44+ (Qt5) and QGIS 4.x (Qt6). The interface is available in English and French.
-version=0.1.0
+version=0.2.0
 author=ANABA MANGA
 email=majaesabana@gmail.com
 category=Plugins
@@ -17,6 +17,8 @@ icon=icon.svg
 experimental=True
 deprecated=False
 hasProcessingProvider=no
-changelog=0.1.0
+changelog=0.2.0
+    * New docked panel (Settings, Log and About tabs) following the QGIS theme, with a live preview of the chosen preset and colour, a language switch (EN / FR) and an optional anbmng.com update channel.
+    0.1.0
     * First release: 5 presets (1 block, 2 blocks, 3 blocks, 3 blocks portrait, 4 blocks), beige and blue themes, title / subtitle / credits, layers per block, layout built from the current canvas extent.
     * Optional update channel: a box in the About tab (off by default) adds the anbmng.com plugin repository to QGIS so it reports new versions.

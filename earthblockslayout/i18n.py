@@ -1,13 +1,76 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 ANABA MANGA
-"""English/French strings. UI strings in the code are English; the French translation follows the QGIS locale."""
+"""English/French interface. UI strings in the code are English; FR maps them to French.
+
+The language is chosen with the EN / FR buttons of the panel (remembered). The first time, it follows the QGIS
+locale. Widgets register their texts and re-apply them through listeners when the language changes."""
 
 from qgis.core import QgsSettings
 from qgis.PyQt.QtCore import QLocale
 
+LANGUAGES = ("en", "fr")
+SETTINGS_KEY = "EarthBlocksLayout/language"
+_lang = None
+_listeners = []
+
+
+def _default_language():
+    loc = QgsSettings().value("locale/userLocale", "") or ""
+    if not loc or not QgsSettings().value("locale/overrideFlag", False, type=bool):
+        loc = QLocale().name()
+    return "fr" if str(loc).lower().startswith("fr") else "en"
+
+
+def language():
+    global _lang
+    if _lang is None:
+        value = QgsSettings().value(SETTINGS_KEY, "")
+        _lang = value if value in LANGUAGES else _default_language()
+    return _lang
+
+
+def set_language(code):
+    """Changes the language (remembered) and notifies the subscribed widgets."""
+    global _lang
+    if code not in LANGUAGES or code == _lang:
+        return
+    _lang = code
+    QgsSettings().setValue(SETTINGS_KEY, code)
+    for fn in list(_listeners):
+        try:
+            fn()
+        except RuntimeError:
+            _listeners.remove(fn)   # the widget behind the listener was deleted
+
+
+def add_listener(fn):
+    if fn not in _listeners:
+        _listeners.append(fn)
+
+
+def remove_listener(fn):
+    if fn in _listeners:
+        _listeners.remove(fn)
+
+
+def tr(text):
+    return FR.get(text, text) if language() == "fr" else text
+
+
 FR = {
-    "Create an Earth Blocks layout...": "Créer une mise en page Earth Blocks...",
+    # panel
+    "Earth Blocks Layout": "Earth Blocks Layout",
+    "Create an Earth Blocks layout": "Créer une mise en page Earth Blocks",
+    "Settings": "Paramètres",
+    "Log": "Journal",
+    "About": "À propos",
+    "Create layout": "Créer la mise en page",
+    "Create the layout from the current map canvas": "Crée la mise en page depuis le canevas actuel",
+    "Reset": "Réinitialiser",
+    "Reset all settings to their default values": "Remet tous les réglages à leurs valeurs par défaut",
+    "Close": "Fermer",
+    # model
     "Preset": "Modèle",
     "Colour theme": "Thème de couleur",
     "Beige": "Beige",
@@ -17,8 +80,9 @@ FR = {
     "3 blocks (landscape)": "3 blocs (paysage)",
     "3 blocks (portrait)": "3 blocs (portrait)",
     "4 blocks (landscape)": "4 blocs (paysage)",
-    "Layout name": "Nom de la mise en page",
-    "Page width (mm), 0 = default": "Largeur de la page (mm), 0 = par défaut",
+    "Preview: the grey areas are the blocks, where your maps will show.":
+        "Aperçu : les zones grises sont les blocs, où vos cartes apparaîtront.",
+    # texts
     "Texts": "Textes",
     "Title": "Titre",
     "Subtitle": "Sous-titre",
@@ -26,49 +90,38 @@ FR = {
     "Map title": "Titre de la carte",
     "Subtitle text": "Sous-titre",
     "Data: ... - Made by: ...": "Données : ... - Réalisation : ...",
+    # layers
+    "Layers shown in each block": "Couches affichées dans chaque bloc",
     "Block %d": "Bloc %d",
     "All visible layers of the project": "Toutes les couches visibles du projet",
     "Only these layers:": "Seulement ces couches :",
-    "Starting extent": "Étendue de départ",
+    # advanced
+    "Advanced": "Avancé",
+    "Layout name": "Nom de la mise en page",
+    "Page width (mm)": "Largeur de la page (mm)",
+    "default": "par défaut",
     "Extra margin around each map frame (mm)": "Marge supplémentaire autour de chaque cadre (mm)",
-    "Create layout": "Créer la mise en page",
-    "Close": "Fermer",
-    "Settings": "Paramètres",
-    "About": "À propos",
+    # messages
     "A layout named \"%s\" already exists. Replace it?": "Une mise en page nommée « %s » existe déjà. La remplacer ?",
     "Layout \"%s\" created (%s, %s): %.0f x %.0f mm": "Mise en page « %s » créée (%s, %s) : %.0f x %.0f mm",
     "Could not create the layout": "Impossible de créer la mise en page",
     "Background image not found: %s": "Image de fond introuvable : %s",
     "This QGIS cannot read WebP images, which the overlay images need (Qt WebP plugin).":
         "Ce QGIS ne sait pas lire les images WebP nécessaires aux images de fond (module Qt WebP).",
-    "Report new versions in QGIS (anbmng.com plugin repository)":
-        "Signaler les nouvelles versions dans QGIS (dépôt de plugins anbmng.com)",
-    "Ticking this box adds the \"ANB MNG\" repository to the QGIS plugin manager. QGIS then reports new versions "
-    "itself; the plugin sends no request of its own. Unticking removes it again.":
-        "Cocher cette case ajoute le dépôt « ANB MNG » au gestionnaire d'extensions de QGIS. QGIS signale alors "
-        "lui-même les nouvelles versions ; l'extension n'envoie aucune requête de son côté. Décocher le retire.",
-    "Repository added. Open Plugins > Manage and Install Plugins to check for updates.":
-        "Dépôt ajouté. Ouvrez Extensions > Installer/Gérer les extensions pour vérifier les mises à jour.",
-    "The repository was already declared in QGIS; it was left unchanged.":
-        "Le dépôt était déjà déclaré dans QGIS ; il n'a pas été modifié.",
-    "Repository removed.": "Dépôt retiré.",
-    "Version": "Version",
-    "Author": "Auteur",
-    "Source code and bug reports": "Code source et signalement de bogues",
-    "Free software, GNU GPL v3 or later.": "Logiciel libre, GNU GPL v3 ou ultérieure.",
-    "Tip: for a 3D look, put the DEM hillshade above the colour palette with the Multiply blend mode, "
-    "opacity 40-60 %.":
-        "Astuce : pour l'effet 3D, placez l'ombrage du MNT au-dessus de la palette de couleurs en mode de fusion "
-        "« Produit », opacité 40-60 %.",
+    "Save the log to a file": "Enregistrer le journal dans un fichier",
+    "Copy the log to the clipboard": "Copier le journal dans le presse-papiers",
+    "Clear the log": "Effacer le journal",
+    "Save the log": "Enregistrer le journal",
+    # updates
+    "Updates from anbmng.com (optional)": "Mises à jour depuis anbmng.com (facultatif)",
+    "Adds the anbmng.com plugin repository to QGIS (Plugins > Manage and Install Plugins > Settings): QGIS then "
+    "tells you when a new version is available. Earth Blocks Layout sends nothing itself. Unticking removes the "
+    "repository.":
+        "Ajoute le dépôt de plugins anbmng.com à QGIS (Extensions > Installer/Gérer les extensions > Paramètres) : "
+        "QGIS vous signale alors les nouvelles versions. Earth Blocks Layout n'envoie rien lui-même. Décocher "
+        "retire le dépôt.",
+    "The anbmng.com repository was added: QGIS will report new versions (reopen the plugin manager to see it)":
+        "Le dépôt anbmng.com a été ajouté : QGIS signalera les nouvelles versions (rouvrez le gestionnaire "
+        "d'extensions pour le voir)",
+    "The anbmng.com repository was removed": "Le dépôt anbmng.com a été retiré",
 }
-
-
-def language():
-    loc = QgsSettings().value("locale/userLocale", "") or ""
-    if not loc or not QgsSettings().value("locale/overrideFlag", False, type=bool):
-        loc = QLocale().name()
-    return "fr" if str(loc).lower().startswith("fr") else "en"
-
-
-def tr(text):
-    return FR.get(text, text) if language() == "fr" else text

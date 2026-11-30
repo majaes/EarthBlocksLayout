@@ -28,7 +28,7 @@ no request.
 ## Use
 
 1. Open your project (DEM, hillshade, palette...) and frame the view in the main canvas.
-2. *Plugins > Earth Blocks Layout > Create an Earth Blocks layout...*
+2. Click the Earth Blocks Layout toolbar button (or *Plugins > Earth Blocks Layout*): a panel docks on the right (Settings, Log, About tabs).
 3. Choose the preset and colour, type the texts, optionally pick the layers of each block, then *Create layout*.
 4. In the Layout Designer, select a block and adjust its extent / scale / layers in *Item Properties*.
 

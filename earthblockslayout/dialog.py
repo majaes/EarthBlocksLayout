@@ -1,32 +1,47 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 ANABA MANGA
-"""The plugin dialog: settings tab (preset, colours, texts, layers per block) and About tab (version, updates)."""
+"""Earth Blocks Layout panel, hosted in a QgsDockWidget docked on the right of the QGIS window.
 
-import configparser
-import os
+Native QGIS widgets and theme icons only (no custom stylesheet), so the panel follows the QGIS theme.
+Tabs: Settings, Log, About (with the optional update repository)."""
 
-from qgis.core import QgsProject, QgsMapLayer
-from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtGui import QImageReader
+from qgis.core import QgsApplication, QgsMapLayer, QgsProject
+from qgis.gui import QgsCollapsibleGroupBox, QgsDoubleSpinBox
+from qgis.PyQt.QtCore import Qt, QTimer
+from qgis.PyQt.QtGui import QColor, QIcon, QImageReader, QPainter, QPixmap
 from qgis.PyQt.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QGroupBox, QLabel, QLineEdit,
-    QListWidget, QListWidgetItem, QMessageBox, QRadioButton, QTabWidget, QVBoxLayout, QWidget,
+    QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QListWidget, QListWidgetItem, QMessageBox, QPushButton, QRadioButton, QScrollArea, QTabWidget, QTextBrowser,
+    QTextEdit, QToolButton, QVBoxLayout, QWidget,
 )
 
-from . import builder, log, presets, updates
+from . import builder, i18n, log, presets, updates
+from .about import about_html
 from .i18n import tr
 
-HOMEPAGE = "https://github.com/majaes/EarthBlocksLayout"
+PREVIEW_BOX = (320, 190)   # the preview fits in this box (landscape and portrait pages)
+SWATCHES = {"beige": QColor(236, 210, 172), "bleu": QColor(70, 105, 160)}
 
 
-def plugin_version():
-    cfg = configparser.ConfigParser(interpolation=None)
-    cfg.read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "metadata.txt"), encoding="utf8")
-    try:
-        return cfg["general"]["version"].strip()
-    except KeyError:
-        return "?"
+def _theme_icon(*names):
+    for name in names:
+        icon = QgsApplication.getThemeIcon(name)
+        if not icon.isNull():
+            return icon
+    return QIcon()
+
+
+def _tool_button(icon_names, fallback_text, tooltip=""):
+    button = QToolButton()
+    icon = _theme_icon(*icon_names)
+    if icon.isNull():
+        button.setText(fallback_text)
+    else:
+        button.setIcon(icon)
+    button.setToolTip(tooltip)
+    button.setAutoRaise(True)
+    return button
 
 
 class BlockLayers(QWidget):
@@ -35,22 +50,40 @@ class BlockLayers(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         lay = QVBoxLayout(self)
-        self.all_radio = QRadioButton(tr("All visible layers of the project"))
-        self.some_radio = QRadioButton(tr("Only these layers:"))
+        self.all_radio = QRadioButton()
+        self.some_radio = QRadioButton()
         self.all_radio.setChecked(True)
         self.list = QListWidget()
         self.list.setEnabled(False)
+        self.list.setMinimumHeight(90)
         lay.addWidget(self.all_radio)
         lay.addWidget(self.some_radio)
         lay.addWidget(self.list)
         self.some_radio.toggled.connect(self.list.setEnabled)
+        self.retranslate()
+
+    def retranslate(self):
+        self.all_radio.setText(tr("All visible layers of the project"))
+        self.some_radio.setText(tr("Only these layers:"))
+
+    def checked_ids(self):
+        ids = set()
+        for i in range(self.list.count()):
+            item = self.list.item(i)
+            if item.checkState() == Qt.CheckState.Checked:
+                ids.add(item.data(Qt.ItemDataRole.UserRole))
+        return ids
 
     def fill(self, layers):
+        keep = self.checked_ids()
         self.list.clear()
         for layer in layers:
             item = QListWidgetItem(layer.name())
+            item.setIcon(QgsApplication.getThemeIcon("/mIconRasterLayer.svg")
+                         if layer.type() == QgsMapLayer.LayerType.RasterLayer
+                         else QgsApplication.getThemeIcon("/mIconVectorLayer.svg"))
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(Qt.CheckState.Unchecked)
+            item.setCheckState(Qt.CheckState.Checked if layer.id() in keep else Qt.CheckState.Unchecked)
             item.setData(Qt.ItemDataRole.UserRole, layer.id())
             self.list.addItem(item)
 
@@ -60,157 +93,354 @@ class BlockLayers(QWidget):
             return None
         project = QgsProject.instance()
         result = []
-        for i in range(self.list.count()):
-            item = self.list.item(i)
-            if item.checkState() == Qt.CheckState.Checked:
-                layer = project.mapLayer(item.data(Qt.ItemDataRole.UserRole))
-                if layer is not None:
-                    result.append(layer)
+        for layer_id in self.checked_ids():
+            layer = project.mapLayer(layer_id)
+            if layer is not None:
+                result.append(layer)
         return result or None
 
 
-class EarthBlocksDialog(QDialog):
+class EarthBlocksPanel(QWidget):
     def __init__(self, iface, parent=None):
         super().__init__(parent)
         self.iface = iface
-        self.setWindowTitle("Earth Blocks Layout")
-        self.setMinimumWidth(520)
+        self.dock = None   # set by the plugin
+        self._tr_items = []   # (setter, English source text), re-applied on language change
+        self._preview_cache = {}
+        self.block_widgets = []
+        self.setWindowTitle(tr("Create an Earth Blocks layout"))
+        self.setMinimumWidth(360)
+        self._build()
+        self.refresh_layers()
+        self._update_preview()
+        i18n.add_listener(self.retranslate)
+        log.add_listener(self._on_log)
+        # the layer lists follow the project (debounced: several layers are often added at once)
+        self._project_timer = QTimer(self)
+        self._project_timer.setSingleShot(True)
+        self._project_timer.timeout.connect(self.refresh_layers)
+        project = QgsProject.instance()
+        project.layersAdded.connect(self._schedule_refresh)
+        project.layersRemoved.connect(self._schedule_refresh)
+
+    # ---- i18n helpers --------------------------------------------------
+    def _t(self, setter, text):
+        self._tr_items.append((setter, text))
+        setter(tr(text))
+
+    def _label(self, text, layout):
+        lbl = QLabel()
+        self._t(lbl.setText, text)
+        layout.addWidget(lbl)
+        return lbl
+
+    def _schedule_refresh(self, *_):
+        self._project_timer.start(200)
+
+    def disconnect_project(self):
+        project = QgsProject.instance()
+        for sig in (project.layersAdded, project.layersRemoved):
+            try:
+                sig.disconnect(self._schedule_refresh)
+            except (TypeError, RuntimeError):
+                pass
+        self._project_timer.stop()
+        i18n.remove_listener(self.retranslate)
+        log.remove_listener(self._on_log)
+
+    # ---- UI ----------------------------------------------------------------
+    def _build(self):
         root = QVBoxLayout(self)
         self.tabs = QTabWidget()
-        root.addWidget(self.tabs)
-        self.tabs.addTab(self._build_settings_tab(), tr("Settings"))
-        self.tabs.addTab(self._build_about_tab(), tr("About"))
+        root.addWidget(self.tabs, 1)
 
-        buttons = QDialogButtonBox()
-        self.create_button = buttons.addButton(tr("Create layout"), QDialogButtonBox.ButtonRole.AcceptRole)
-        buttons.addButton(tr("Close"), QDialogButtonBox.ButtonRole.RejectRole)
-        buttons.accepted.connect(self._create)
-        buttons.rejected.connect(self.reject)
-        root.addWidget(buttons)
-        self._on_preset_changed()
-
-    # ---- settings tab -------------------------------------------------
-    def _build_settings_tab(self):
+        # Settings tab (scroll area)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         page = QWidget()
-        outer = QVBoxLayout(page)
-        form = QFormLayout()
+        scroll.setWidget(page)
+        v = QVBoxLayout(page)
 
+        lang_row = QHBoxLayout()
+        lang_row.addStretch(1)
+        self.btn_en, self.btn_fr = QPushButton("EN"), QPushButton("FR")
+        group = QButtonGroup(self)
+        group.setExclusive(True)
+        for b in (self.btn_en, self.btn_fr):
+            b.setCheckable(True)
+            b.setFixedWidth(46)
+            group.addButton(b)
+            lang_row.addWidget(b)
+        self.btn_en.setChecked(i18n.language() == "en")
+        self.btn_fr.setChecked(i18n.language() == "fr")
+        self.btn_en.toggled.connect(lambda c: c and i18n.set_language("en"))
+        self.btn_fr.toggled.connect(lambda c: c and i18n.set_language("fr"))
+        v.addLayout(lang_row)
+
+        self.preview = QLabel()
+        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        v.addWidget(self.preview)
+        self.preview_note = QLabel()
+        self.preview_note.setWordWrap(True)
+        self.preview_note.setEnabled(False)
+        self._t(self.preview_note.setText, "Preview: the grey areas are the blocks, where your maps will show.")
+        v.addWidget(self.preview_note)
+
+        self._label("Preset", v)
         self.preset_combo = QComboBox()
-        for key, label in presets.PRESET_LABELS:
-            self.preset_combo.addItem(tr(label), key)
+        for key, _label in presets.PRESET_LABELS:
+            self.preset_combo.addItem("", key)
         self.preset_combo.setCurrentIndex(1)
+        v.addWidget(self.preset_combo)
+
+        self._label("Colour theme", v)
         self.color_combo = QComboBox()
-        for key, label in presets.COLORS:
-            self.color_combo.addItem(tr(label), key)
+        for key, _label in presets.COLORS:
+            pix = QPixmap(16, 16)
+            pix.fill(SWATCHES[key])
+            self.color_combo.addItem(QIcon(pix), "", key)
+        v.addWidget(self.color_combo)
+
+        self.grp_texts = QgsCollapsibleGroupBox()
+        self._t(self.grp_texts.setTitle, "Texts")
+        form = QFormLayout(self.grp_texts)
+        self.title_edit, self.subtitle_edit, self.credits_edit = QLineEdit(), QLineEdit(), QLineEdit()
+        self.lbl_title, self.lbl_subtitle, self.lbl_credits = QLabel(), QLabel(), QLabel()
+        for lbl, text, edit in ((self.lbl_title, "Title", self.title_edit),
+                                (self.lbl_subtitle, "Subtitle", self.subtitle_edit),
+                                (self.lbl_credits, "Credits", self.credits_edit)):
+            self._t(lbl.setText, text)
+            form.addRow(lbl, edit)
+        v.addWidget(self.grp_texts)
+
+        self.grp_layers = QgsCollapsibleGroupBox()
+        self._t(self.grp_layers.setTitle, "Layers shown in each block")
+        gl = QVBoxLayout(self.grp_layers)
+        self.block_tabs = QTabWidget()
+        gl.addWidget(self.block_tabs)
+        self.grp_layers.setCollapsed(True)
+        v.addWidget(self.grp_layers)
+
+        self.grp_adv = QgsCollapsibleGroupBox()
+        self._t(self.grp_adv.setTitle, "Advanced")
+        af = QFormLayout(self.grp_adv)
         self.name_edit = QLineEdit("EarthBlocks")
-        self.width_spin = QDoubleSpinBox()
+        self.width_spin = QgsDoubleSpinBox()
         self.width_spin.setRange(0, 5000)
         self.width_spin.setDecimals(0)
-        self.width_spin.setSpecialValueText("-")
-        self.margin_spin = QDoubleSpinBox()
+        self.margin_spin = QgsDoubleSpinBox()
         self.margin_spin.setRange(0, 50)
         self.margin_spin.setDecimals(1)
-        form.addRow(tr("Preset"), self.preset_combo)
-        form.addRow(tr("Colour theme"), self.color_combo)
-        form.addRow(tr("Layout name"), self.name_edit)
-        form.addRow(tr("Page width (mm), 0 = default"), self.width_spin)
-        form.addRow(tr("Extra margin around each map frame (mm)"), self.margin_spin)
-        outer.addLayout(form)
+        self.lbl_name, self.lbl_width, self.lbl_margin = QLabel(), QLabel(), QLabel()
+        for lbl, text, w in ((self.lbl_name, "Layout name", self.name_edit),
+                             (self.lbl_width, "Page width (mm)", self.width_spin),
+                             (self.lbl_margin, "Extra margin around each map frame (mm)", self.margin_spin)):
+            self._t(lbl.setText, text)
+            af.addRow(lbl, w)
+        self.grp_adv.setCollapsed(True)
+        v.addWidget(self.grp_adv)
+        v.addStretch(1)
+        self.tabs.addTab(scroll, "")
 
-        texts = QGroupBox(tr("Texts"))
-        tform = QFormLayout(texts)
-        self.title_edit = QLineEdit()
-        self.title_edit.setPlaceholderText(tr("Map title"))
-        self.subtitle_edit = QLineEdit()
-        self.subtitle_edit.setPlaceholderText(tr("Subtitle text"))
-        self.credits_edit = QLineEdit()
-        self.credits_edit.setPlaceholderText(tr("Data: ... - Made by: ..."))
-        tform.addRow(tr("Title"), self.title_edit)
-        tform.addRow(tr("Subtitle"), self.subtitle_edit)
-        tform.addRow(tr("Credits"), self.credits_edit)
-        outer.addWidget(texts)
+        # Log tab
+        page_log = QWidget()
+        lv = QVBoxLayout(page_log)
+        lv.setContentsMargins(0, 0, 0, 0)
+        self.log = QTextEdit()
+        self.log.setReadOnly(True)
+        lv.addWidget(self.log, 1)
+        tb = QHBoxLayout()
+        tb.addStretch(1)
+        self.btn_log_save = _tool_button(["/mActionFileSave.svg"], "S")
+        self.btn_log_copy = _tool_button(["/mActionEditCopy.svg"], "C")
+        self.btn_log_clear = _tool_button(["/console/iconClearConsole.svg", "/mActionDeleteSelected.svg"], "X")
+        self._t(self.btn_log_save.setToolTip, "Save the log to a file")
+        self._t(self.btn_log_copy.setToolTip, "Copy the log to the clipboard")
+        self._t(self.btn_log_clear.setToolTip, "Clear the log")
+        for b in (self.btn_log_save, self.btn_log_copy, self.btn_log_clear):
+            tb.addWidget(b)
+        lv.addLayout(tb)
+        self.tabs.addTab(page_log, "")
+        self.btn_log_save.clicked.connect(self._save_log)
+        self.btn_log_copy.clicked.connect(lambda: QApplication.clipboard().setText(self.log.toPlainText()))
+        self.btn_log_clear.clicked.connect(self.log.clear)
 
-        self.block_tabs = QTabWidget()
-        self.block_widgets = []
-        outer.addWidget(self.block_tabs)
+        # About tab
+        page_about = QWidget()
+        abv = QVBoxLayout(page_about)
+        abv.setContentsMargins(0, 0, 0, 0)
+        self.chk_updates = QCheckBox()
+        self._t(self.chk_updates.setText, "Updates from anbmng.com (optional)")
+        self._t(self.chk_updates.setToolTip,
+                "Adds the anbmng.com plugin repository to QGIS (Plugins > Manage and Install Plugins > Settings): "
+                "QGIS then tells you when a new version is available. Earth Blocks Layout sends nothing itself. "
+                "Unticking removes the repository.")
+        self.chk_updates.setChecked(updates.wants_updates())   # off by default
+        self.chk_updates.toggled.connect(self._on_updates_toggled)
+        abv.addWidget(self.chk_updates)
+        self.about = QTextBrowser()
+        self.about.setOpenExternalLinks(True)
+        abv.addWidget(self.about, 1)
+        self.tabs.addTab(page_about, "")
 
-        tip = QLabel(tr("Tip: for a 3D look, put the DEM hillshade above the colour palette with the Multiply "
-                        "blend mode, opacity 40-60 %."))
-        tip.setWordWrap(True)
-        outer.addWidget(tip)
+        # Buttons
+        row = QHBoxLayout()
+        self.btn_reset = QPushButton()
+        self._t(self.btn_reset.setText, "Reset")
+        self._t(self.btn_reset.setToolTip, "Reset all settings to their default values")
+        self.btn_create = QPushButton()
+        self.btn_create.setIcon(_theme_icon("/mActionNewLayout.svg", "/mActionFilePrint.svg"))
+        self._t(self.btn_create.setText, "Create layout")
+        self._t(self.btn_create.setToolTip, "Create the layout from the current map canvas")
+        self.btn_close = QPushButton()
+        self._t(self.btn_close.setText, "Close")
+        row.addWidget(self.btn_reset)
+        row.addStretch(1)
+        row.addWidget(self.btn_create)
+        row.addWidget(self.btn_close)
+        root.addLayout(row)
 
+        self.btn_create.clicked.connect(self.create_layout)
+        self.btn_reset.clicked.connect(self.reset)
+        self.btn_close.clicked.connect(lambda: self.dock.hide() if self.dock is not None else self.close())
         self.preset_combo.currentIndexChanged.connect(self._on_preset_changed)
-        return page
+        self.color_combo.currentIndexChanged.connect(self._update_preview)
+        self._apply_static_texts()
+
+    def _apply_static_texts(self):
+        """Texts that are not plain setter calls (combo items, placeholders, tab titles, About page)."""
+        for i, (_key, label) in enumerate(presets.PRESET_LABELS):
+            self.preset_combo.setItemText(i, tr(label))
+        for i, (_key, label) in enumerate(presets.COLORS):
+            self.color_combo.setItemText(i, tr(label))
+        self.title_edit.setPlaceholderText(tr("Map title"))
+        self.subtitle_edit.setPlaceholderText(tr("Subtitle text"))
+        self.credits_edit.setPlaceholderText(tr("Data: ... - Made by: ..."))
+        self.width_spin.setSpecialValueText(tr("default"))
+        self.tabs.setTabText(0, tr("Settings"))
+        self.tabs.setTabText(1, tr("Log"))
+        self.tabs.setTabText(2, tr("About"))
+        self.about.setHtml(about_html(i18n.language()))
+        for i, w in enumerate(self.block_widgets):
+            w.retranslate()
+            self.block_tabs.setTabText(i, tr("Block %d") % (i + 1))
+        self.setWindowTitle(tr("Create an Earth Blocks layout"))
+
+    def retranslate(self):
+        for setter, text in self._tr_items:
+            setter(tr(text))
+        self._apply_static_texts()
+        for b, code in ((self.btn_en, "en"), (self.btn_fr, "fr")):
+            b.blockSignals(True)
+            b.setChecked(i18n.language() == code)
+            b.blockSignals(False)
+
+    # ---- preview and block tabs ----------------------------------------
+    def _update_preview(self, *_):
+        preset, color = self.preset_combo.currentData(), self.color_combo.currentData()
+        if preset is None or color is None:
+            return
+        key = (preset, color)
+        if key not in self._preview_cache:
+            width, height = presets.default_page_size(preset)
+            ratio = min(PREVIEW_BOX[0] / width, PREVIEW_BOX[1] / height)
+            size_w, size_h = int(round(width * ratio)), int(round(height * ratio))
+            reader = QImageReader(presets.background_path(preset, color))
+            reader.setScaledSize(reader.size().scaled(size_w, size_h, Qt.AspectRatioMode.IgnoreAspectRatio))
+            image = reader.read()
+            pix = QPixmap(size_w, size_h)
+            pix.fill(QColor(205, 205, 205))   # what shows through the transparent blocks
+            if not image.isNull():
+                painter = QPainter(pix)
+                painter.drawImage(0, 0, image)
+                painter.end()
+            self._preview_cache[key] = pix
+        self.preview.setPixmap(self._preview_cache[key])
+
+    def _on_preset_changed(self, *_):
+        self._update_preview()
+        self._rebuild_block_tabs()
 
     def _project_layers(self):
-        root = QgsProject.instance().layerTreeRoot()
         layers = []
-        for node in root.findLayers():
+        for node in QgsProject.instance().layerTreeRoot().findLayers():
             layer = node.layer()
             if layer is not None and layer.type() in (QgsMapLayer.LayerType.VectorLayer,
-                                                      QgsMapLayer.LayerType.RasterLayer,
-                                                      QgsMapLayer.LayerType.MeshLayer):
+                                                      QgsMapLayer.LayerType.RasterLayer):
                 layers.append(layer)
         return layers
 
-    def _on_preset_changed(self):
-        preset = self.preset_combo.currentData()
-        count = len(presets.PRESETS[preset]["blocks"])
+    def _rebuild_block_tabs(self):
+        count = len(presets.PRESETS[self.preset_combo.currentData()]["blocks"])
         layers = self._project_layers()
+        previous = self.block_widgets
         self.block_tabs.clear()
         self.block_widgets = []
         for i in range(count):
             w = BlockLayers()
-            w.fill(layers)
+            if i < len(previous):   # keep what was already chosen when the preset changes
+                w.all_radio.setChecked(previous[i].all_radio.isChecked())
+                w.some_radio.setChecked(previous[i].some_radio.isChecked())
+                w.list.setEnabled(previous[i].some_radio.isChecked())
+                w.fill(layers)
+                for j in range(w.list.count()):
+                    if w.list.item(j).data(Qt.ItemDataRole.UserRole) in previous[i].checked_ids():
+                        w.list.item(j).setCheckState(Qt.CheckState.Checked)
+            else:
+                w.fill(layers)
             self.block_widgets.append(w)
             self.block_tabs.addTab(w, tr("Block %d") % (i + 1))
 
-    # ---- about tab ------------------------------------------------------
-    def _build_about_tab(self):
-        page = QWidget()
-        lay = QVBoxLayout(page)
-        info = QLabel(
-            "<h3>Earth Blocks Layout</h3>"
-            "<p>%s: %s<br>%s: ANABA MANGA<br>%s<br><a href=\"%s\">%s</a></p>"
-            % (tr("Version"), plugin_version(), tr("Author"), tr("Free software, GNU GPL v3 or later."),
-               HOMEPAGE, tr("Source code and bug reports")))
-        info.setOpenExternalLinks(True)
-        info.setWordWrap(True)
-        lay.addWidget(info)
+    def refresh_layers(self):
+        if not self.block_widgets:
+            self._rebuild_block_tabs()
+            return
+        layers = self._project_layers()
+        for w in self.block_widgets:
+            w.fill(layers)
 
-        self.updates_box = QCheckBox(tr("Report new versions in QGIS (anbmng.com plugin repository)"))
-        self.updates_box.setChecked(updates.wants_updates())
-        self.updates_box.toggled.connect(self._on_updates_toggled)
-        note = QLabel(tr("Ticking this box adds the \"ANB MNG\" repository to the QGIS plugin manager. QGIS then "
-                         "reports new versions itself; the plugin sends no request of its own. Unticking "
-                         "removes it again."))
-        note.setWordWrap(True)
-        lay.addWidget(self.updates_box)
-        lay.addWidget(note)
-        lay.addStretch(1)
-        return page
+    # ---- log -------------------------------------------------------------
+    def _on_log(self, line):
+        self.log.append(line)
 
+    def _save_log(self):
+        path, _ = QFileDialog.getSaveFileName(self, tr("Save the log"), "earthblockslayout.log", "*.log *.txt")
+        if path:
+            with open(path, "w", encoding="utf8") as f:
+                f.write(self.log.toPlainText())
+
+    # ---- updates ---------------------------------------------------------
     def _on_updates_toggled(self, checked):
         updates.set_wanted(checked)
+        bar = self.iface.messageBar()
         if checked:
-            added = updates.register_repository()
-            msg = (tr("Repository added. Open Plugins > Manage and Install Plugins to check for updates.")
-                   if added else tr("The repository was already declared in QGIS; it was left unchanged."))
-        else:
-            updates.unregister_repository()
-            msg = tr("Repository removed.")
-        self.iface.messageBar().pushInfo("Earth Blocks Layout", msg)
+            if updates.register_repository():
+                bar.pushInfo("Earth Blocks Layout", tr("The anbmng.com repository was added: QGIS will report new "
+                                                       "versions (reopen the plugin manager to see it)"))
+        elif updates.unregister_repository():
+            bar.pushInfo("Earth Blocks Layout", tr("The anbmng.com repository was removed"))
 
-    # ---- action ---------------------------------------------------------
-    def _create(self):
+    # ---- actions ---------------------------------------------------------
+    def reset(self):
+        self.preset_combo.setCurrentIndex(1)
+        self.color_combo.setCurrentIndex(0)
+        for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
+            edit.clear()
+        self.name_edit.setText("EarthBlocks")
+        self.width_spin.setValue(0)
+        self.margin_spin.setValue(0)
+        self.block_widgets = []
+        self._rebuild_block_tabs()
+
+    def create_layout(self):
         if b"webp" not in [bytes(f).lower() for f in QImageReader.supportedImageFormats()]:
             QMessageBox.warning(self, "Earth Blocks Layout",
                                 tr("This QGIS cannot read WebP images, which the overlay images need "
                                    "(Qt WebP plugin)."))
             return
         name = self.name_edit.text().strip() or "EarthBlocks"
-        manager = QgsProject.instance().layoutManager()
-        if manager.layoutByName(name) is not None:
+        if QgsProject.instance().layoutManager().layoutByName(name) is not None:
             answer = QMessageBox.question(
                 self, "Earth Blocks Layout", tr("A layout named \"%s\" already exists. Replace it?") % name)
             if answer != QMessageBox.StandardButton.Yes:
@@ -233,15 +463,16 @@ class EarthBlocksDialog(QDialog):
         try:
             layout = builder.build_layout(options)
         except FileNotFoundError as exc:
+            log.warning("Background image not found: %s" % exc)
             QMessageBox.critical(self, "Earth Blocks Layout", tr("Background image not found: %s") % exc)
             return
-        except Exception as exc:  # report, never crash QGIS
+        except Exception as exc:  # noqa: BLE001  (report it, never crash QGIS)
             log.warning("Layout creation failed: %r" % (exc,))
             QMessageBox.critical(self, "Earth Blocks Layout", "%s\n%s" % (tr("Could not create the layout"), exc))
             return
         width, height = presets.default_page_size(options.preset, options.width_mm)
-        self.iface.messageBar().pushSuccess(
-            "Earth Blocks Layout",
-            tr("Layout \"%s\" created (%s, %s): %.0f x %.0f mm") % (name, options.preset, options.color, width, height))
+        message = tr("Layout \"%s\" created (%s, %s): %.0f x %.0f mm") % (
+            name, options.preset, options.color, width, height)
+        log.info(message)
+        self.iface.messageBar().pushSuccess("Earth Blocks Layout", message)
         self.iface.openLayoutDesigner(layout)
-        self.accept()

@@ -7,13 +7,14 @@ Pure-Python QGIS plugin, no compiled code.
 ```
 earthblockslayout/    the plugin (what gets installed)
   __init__.py         classFactory
-  plugin.py           menu entry + toolbar button
-  dialog.py           settings tab and About tab (version, optional update repository)
+  plugin.py           toolbar button + Plugins-menu entry, docked panel (QgsDockWidget)
+  dialog.py           the panel: Settings / Log / About tabs, preview, layers per block
   builder.py          builds the print layout (maps, overlay, labels)
   presets.py          block geometry of each preset, background image paths, page sizes
   updates.py          optional anbmng.com plugin repository registration (QgsSettings only)
-  i18n.py             English/French strings
-  log.py              QGIS message log helper
+  about.py            About tab content (HTML, EN/FR)
+  i18n.py             English/French strings, EN/FR switch and listeners
+  log.py              QGIS message log + panel Log tab
   backgrounds/        overlay images (WebP with alpha, ~9 MB total)
   metadata.txt        plugin metadata (QGIS plugin repository)
 tests/                headless tests (builder, presets)
@@ -31,7 +32,8 @@ install.ps1           copies the plugin into the QGIS 3 / QGIS 4 profiles (Windo
   plugins.qgis.org, and a 256-colour PNG showed visible banding in the glass sides.
 - **Qt5 / Qt6**: only `qgis.PyQt` imports, scoped enums (`Qt.AlignmentFlag.AlignHCenter`), `QAction` imported from
   `QtGui` when available, `exec()` instead of `exec_()`.
-- **i18n**: UI strings are English; `i18n.FR` maps them to French, chosen from the QGIS locale.
+- **i18n**: UI strings are English; `i18n.FR` maps them to French. The EN/FR buttons of the panel switch live; the first run follows the QGIS locale. Widgets register their texts with `_t(setter, text)`.
+- **Theme**: native QGIS widgets (`QgsCollapsibleGroupBox`, `QgsDoubleSpinBox`) and `QgsApplication.getThemeIcon`, no custom stylesheet.
 
 ## Tests
 

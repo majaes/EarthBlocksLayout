@@ -5,6 +5,16 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+### Changed
+- The dialog is replaced by a docked panel (Settings, Log, About tabs) built from native QGIS widgets and theme
+  icons, so it follows the QGIS theme. It opens once after installation.
+
+### Added
+- Preview of the chosen preset and colour, EN / FR language switch, Reset button, Log tab (save / copy / clear).
+- Layer lists follow the project (layers added or removed while the panel is open).
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
