@@ -1,43 +1,98 @@
 # Earth Blocks Layout
 
-QGIS plugin that builds **"Earth Blocks" print layouts**: your maps appear inside rounded, glass-like blocks lying on
-a textured sheet of paper. *(Version française : [README.fr.md](README.fr.md))*
+**Build "Earth Blocks" print layouts in QGIS** — your maps inside rounded, glass-like blocks lying on a textured sheet
+of paper, in one click, with a live preview of the chosen preset.
 
-- Presets: 1 block, 2 blocks, 3 blocks, 3 blocks portrait, 4 blocks, in beige or blue.
-- Title, subtitle and credits; optional layers per block; maps start on the current canvas extent.
-- Each map remains a normal layout map: change extent, scale or layers in the Layout Designer.
-- Works with **QGIS 3.44+ (Qt5) and QGIS 4.x (Qt6)**. English and French interface.
-- Free software, **GNU GPL v3 or later**.
+![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
+![License: GPL v3+](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
+![Version](https://img.shields.io/badge/version-0.2.1-orange)
+![Languages: EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
-## How it works
+*[Version française](README.fr.md)*
 
-A transparent overlay image (paper, shadows, reflections) is placed **above** the maps. It is opaque everywhere
-except inside the blocks, so the maps show through with rounded corners.
+Earth Blocks Layout creates ready-to-use QGIS print layouts in which your maps appear inside rounded blocks that
+look like thick glass tiles resting on paper. A transparent overlay image (paper, shadows, reflections) is placed
+**above** the maps: it is opaque everywhere except inside the blocks, so each map shows through with rounded corners.
+Every map stays a normal layout map, so extent, scale and layers remain editable in the Layout Designer.
 
-## Install
+## Screenshots
 
-- From the QGIS plugin manager (*Plugins > Manage and Install Plugins*, tick *Show experimental plugins* while the
-  plugin is flagged experimental), or
-- download `earthblockslayout-<version>.zip` from the [Releases](https://github.com/majaes/EarthBlocksLayout/releases)
-  page and use *Install from ZIP*.
+**Layouts built by the plugin** (synthetic terrain, for illustration):
 
-Optional updates through the author's repository: in the plugin's **About** tab, tick *Report new versions in QGIS*.
-This adds the `ANB MNG` repository (`https://anbmng.com/plugins.xml`) to the plugin manager; the plugin itself sends
-no request.
+| 2 blocks, beige | 4 blocks, blue |
+|---|---|
+| ![2 blocks, beige](docs/images/layout_2_blocs_beige.png) | ![4 blocks, blue](docs/images/layout_4_blocs_bleu.png) |
 
-## Use
+The **portrait** preset (3 blocks):
 
-1. Open your project (DEM, hillshade, palette...) and frame the view in the main canvas.
-2. Click the Earth Blocks Layout toolbar button (or *Plugins > Earth Blocks Layout*): a panel docks on the right (Settings, Log, About tabs).
-3. Choose the preset and colour, type the texts, optionally pick the layers of each block, then *Create layout*.
-4. In the Layout Designer, select a block and adjust its extent / scale / layers in *Item Properties*.
+![3 blocks portrait](docs/images/layout_3_blocs_portrait_beige.png)
 
-Tip: for the 3D look, put the DEM hillshade above the colour palette with the *Multiply* blend mode, opacity 40-60 %.
+**The docked panel** (English / French toggle at the top) and the **About** tab:
 
-## Development
+| Settings | About |
+|---|---|
+| ![Panel](docs/images/panel_en.png) | ![About tab](docs/images/about_en.png) |
 
-See [DEVELOPMENT.md](DEVELOPMENT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+## Features
 
-## License
+- **Docked panel** on the right of the QGIS window, opened from the toolbar button or from *Plugins ▸ Earth Blocks
+  Layout*. It also opens once right after installation.
+- **Five presets**: 1 block, 2 blocks, 3 blocks, 3 blocks portrait, 4 blocks, in **beige** or **blue**.
+- **Live preview** of the chosen preset and colour; the grey areas are the blocks where your maps will show.
+- **Texts**: title, subtitle and credits, placed above the blocks whatever the preset.
+- **Layers per block**: every block shows all visible layers of the project, or a chosen subset (one tab per block).
+  The lists follow the project when layers are added or removed.
+- **Maps start on the current canvas extent**; each one is a normal layout map to adjust in the Layout Designer.
+- **Advanced**: layout name (an existing layout of the same name is replaced after confirmation), page width, extra
+  margin around each map frame.
+- **Log tab** (save / copy / clear) and a **Reset** button.
+- **Bilingual interface** (English, French) with a toggle in the panel; the choice is remembered.
+- **Follows the QGIS theme**: native QGIS widgets and theme icons only.
+- **Optional update channel** (About tab, off by default): adds the anbmng.com plugin repository to QGIS so it reports
+  new versions.
 
-GPL-3.0-or-later, see [LICENSE](LICENSE). Copyright (C) 2026 ANABA MANGA.
+## Requirements
+
+| Component | Version |
+|---|---|
+| QGIS | 3.44 or later (LTR, Qt5), 4.x (Qt6) |
+| Qt WebP image plugin | bundled with QGIS (overlay images are WebP) |
+| Python | bundled with QGIS (no extra installation, no extra library) |
+| Tested on | QGIS 3.44.15 and 4.0.1, Windows 11 |
+
+## Installation
+
+- **From the QGIS Plugin Repository** (once published): *Plugins ▸ Manage and Install Plugins…*, search for
+  **Earth Blocks Layout** (tick *Show experimental plugins* in *Settings* while the plugin is flagged experimental).
+- **From a ZIP file**: download `earthblockslayout-<version>.zip` from the
+  [Releases](https://github.com/majaes/EarthBlocksLayout/releases) page, or build it with
+  `python dev/build_zip.py`, then *Plugins ▸ Manage and Install Plugins… ▸ Install from ZIP*.
+- **From the sources (Windows)**: `powershell -ExecutionPolicy Bypass -File install.ps1` copies `earthblockslayout`
+  into the QGIS 3 and QGIS 4 user profiles.
+
+Restart QGIS after installing or updating, then enable **Earth Blocks Layout** in the plugin manager.
+
+**Optional updates through the author's repository**: in the **About** tab, tick *Updates from anbmng.com*. This adds
+the `ANB MNG` repository (`https://anbmng.com/plugins.xml`) to the plugin manager; the plugin itself sends no request.
+
+## Usage
+
+1. Open your project (DEM, hillshade, palette…) and frame the view in the main canvas.
+2. Open the panel: toolbar button, or *Plugins ▸ Earth Blocks Layout*.
+3. Choose the **preset** and the **colour theme**; type the title, subtitle and credits.
+4. Optionally, in *Layers shown in each block*, pick the layers of each block (otherwise all visible layers are shown).
+5. Click **Create layout**: the layout opens in the Layout Designer.
+6. Select a block and adjust its extent, scale or layers in *Item Properties*; export as usual.
+
+Tip: for the 3D look, put the DEM hillshade above the colour palette with the *Multiply* blend mode, opacity 40–60 %.
+
+## Credits and license
+
+Created and maintained by **ANABA MANGA** ([@majaes](https://github.com/majaes)). The "Earth Blocks" look and the
+overlay images come from an ArcGIS Pro project; the example terrain in the screenshots is synthetic.
+
+Earth Blocks Layout is free software released under the
+[GNU General Public License v3 or later](https://www.gnu.org/licenses/gpl-3.0.html), see [LICENSE](LICENSE).
+
+Questions, bug reports and suggestions: please use the [issue tracker](https://github.com/majaes/EarthBlocksLayout/issues).
+See the [changelog](CHANGELOG.md) for the release history and [DEVELOPMENT.md](DEVELOPMENT.md) to contribute.

@@ -5,6 +5,15 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-30
+
+### Fixed
+- Title and subtitle are placed above the first row of blocks and sized to fit (they overlapped the blocks in the
+  4-block preset).
+
+### Changed
+- README rewritten with screenshots, features, requirements and usage (English and French).
+
 ## [0.2.0] - 2026-11-30
 
 ### Changed

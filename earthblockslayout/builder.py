@@ -124,16 +124,16 @@ def build_layout(options, project=None):
     # 3) texts
     scale = width / 487.68
     color = TEXT_COLORS.get(options.color, TEXT_COLORS["beige"])
-    if cfg["landscape"]:
-        _add_label(layout, options.title, width * 0.2, height * 0.025, width * 0.6, height * 0.07,
-                   20 * scale * 1.6, color, bold=True)
-        _add_label(layout, options.subtitle, width * 0.2, height * 0.095, width * 0.6, height * 0.05,
-                   14 * scale * 1.6, color, italic=True)
-    else:
-        _add_label(layout, options.title, width * 0.1, height * 0.02, width * 0.8, height * 0.04,
-                   16 * scale * 2.0, color, bold=True)
-        _add_label(layout, options.subtitle, width * 0.1, height * 0.055, width * 0.8, height * 0.03,
-                   12 * scale * 2.0, color, italic=True)
+    # title and subtitle sit above the first row of blocks, whatever the preset
+    top = min(block[1] for block in cfg["blocks"]) * height
+    pt_per_mm = 72.0 / 25.4
+    title_h, sub_h = 0.42 * top, 0.34 * top
+    base = 20 * scale * 1.6 if cfg["landscape"] else 16 * scale * 2.0
+    x, w = (width * 0.2, width * 0.6) if cfg["landscape"] else (width * 0.1, width * 0.8)
+    _add_label(layout, options.title, x, 0.12 * top, w, title_h,
+               min(base, title_h * pt_per_mm * 0.62), color, bold=True)
+    _add_label(layout, options.subtitle, x, 0.56 * top, w, sub_h,
+               min(base * 0.7, sub_h * pt_per_mm * 0.62), color, italic=True)
     _add_label(layout, options.credits, 6, height - 9, width * 0.6, 6, 6 * scale * 1.6, color,
                align=Qt.AlignmentFlag.AlignLeft)
     return layout
