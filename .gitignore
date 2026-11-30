@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Build output
+dist/
+
+# Local / assistant files
+.claude/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+
+# QGIS style databases created by stray runs
+*_styles.db

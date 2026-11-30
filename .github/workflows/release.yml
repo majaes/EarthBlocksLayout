@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the tag matches metadata.txt
+        run: |
+          v=$(python -c "import configparser;c=configparser.ConfigParser(interpolation=None);c.read('earthblockslayout/metadata.txt',encoding='utf8');print(c['general']['version'].strip())")
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} != metadata version v$v"; exit 1; }
+      - name: Build the plugin archive
+        run: python dev/build_zip.py
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/earthblockslayout-*.zip \
+            --title "${GITHUB_REF_NAME}" --notes-file <(python dev/release_notes.py)
