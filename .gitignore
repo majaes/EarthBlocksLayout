@@ -5,9 +5,6 @@ __pycache__/
 # Build output
 dist/
 
-# Local / assistant files
-.claude/
-
 # Editors / OS
 .vscode/
 .idea/
