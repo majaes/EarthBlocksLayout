@@ -5,7 +5,7 @@ of paper, in one click, with a live preview of the chosen preset.
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![License: GPL v3+](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.3.3-orange)
+![Version](https://img.shields.io/badge/version-0.4.0-orange)
 ![Languages: EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[Version française](README.fr.md)*
@@ -23,6 +23,13 @@ Every map stays a normal layout map, so extent, scale and layers remain editable
 |---|---|
 | ![2 blocks, beige](docs/images/layout_2_blocs_beige.png) | ![4 blocks, blue](docs/images/layout_4_blocs_bleu.png) |
 
+**Rectangular, mixed and circular presets**, here with the background removed (blocks only, shown on a blue
+background):
+
+| Rectangles + circles | 3 circles |
+|---|---|
+| ![Mixed](docs/images/layout_mix_nobg.png) | ![Circles](docs/images/layout_cercles_nobg.png) |
+
 The **portrait** preset (3 blocks):
 
 ![3 blocks portrait](docs/images/layout_3_blocs_portrait_beige.png)
@@ -37,8 +44,11 @@ The **portrait** preset (3 blocks):
 
 - **Docked panel** on the right of the QGIS window, opened from the toolbar button or from *Plugins ▸ Earth Blocks
   Layout*. It also opens once right after installation.
-- **Five presets**: 1 block, 2 blocks, 3 blocks, 3 blocks portrait, 4 blocks, in **beige**, **blue**, **slate**, **sage** or **pearl**.
-- **Live preview** of the chosen preset and colour; the grey areas are the blocks where your maps will show.
+- **18 presets**: square blocks (1, 2, 3, 3 portrait, 4), horizontal or vertical rectangles (1, 2, 4), rectangles mixed
+  with squares or circles, and circles (1, 2, 3), in **beige**, **blue**, **slate**, **sage** or **pearl**.
+- **Live preview** of the future layout: your maps with the chosen layers, the preset, the colour and the texts.
+- **Remove the background** to keep only the block(s) on a transparent page.
+- **Overwrite or create new** when a layout of the plugin already exists in the project.
 - **Texts**: title, subtitle and credits, placed above the blocks whatever the preset.
 - **Layers per block**: every block shows all visible layers of the project, or a chosen subset (one tab per block).
   The lists follow the project when layers are added or removed.

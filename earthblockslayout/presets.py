@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 ANABA MANGA
-"""Block geometry of each preset, taken from the original ArcGIS Pro "Earth Blocks" project.
+"""Block geometry of each preset (square presets follow the ArcGIS Pro "Earth Blocks" project that inspired the
+plugin; rectangular, mixed and circular presets are original).
 
 Frames are fractions of the page: (x1, y1, x2, y2), y measured from the TOP. They are a little larger than the
 transparent openings of the overlay image: the overlay itself clips the rounded corners and lets the map show
@@ -11,32 +12,128 @@ import os
 
 PRESETS = {
     "1_bloc": {
+        "shape": "square",
         "landscape": True,
         "blocks": [(0.3305, 0.1660, 0.6527, 0.7650)],
     },
     "2_blocs": {
+        "shape": "square",
         "landscape": True,
         "blocks": [(0.1817, 0.2180, 0.4543, 0.7030),
                    (0.5457, 0.2180, 0.8190, 0.7030)],
     },
     "3_blocs": {
+        "shape": "square",
         "landscape": True,
         "blocks": [(0.1419, 0.2850, 0.3364, 0.6285),
                    (0.4074, 0.2850, 0.6022, 0.6285),
                    (0.6730, 0.2850, 0.8665, 0.6285)],
     },
     "3_blocs_portrait": {
+        "shape": "square",
         "landscape": False,
         "blocks": [(0.3502, 0.0759, 0.6500, 0.3134),
                    (0.3502, 0.3777, 0.6500, 0.6153),
                    (0.3502, 0.6734, 0.6500, 0.9109)],
     },
     "4_blocs": {
+        "shape": "square",
         "landscape": True,
         "blocks": [(0.2763, 0.1090, 0.4882, 0.4870),
                    (0.5107, 0.1090, 0.7203, 0.4870),
                    (0.2763, 0.5256, 0.4882, 0.9000),
                    (0.5107, 0.5256, 0.7203, 0.9000)],
+    },
+    # --- rectangular blocks (landscape page)
+    "rect_1h": {
+        "shape": "rect",
+        "landscape": True,
+        "blocks": [(0.1700, 0.2000, 0.8300, 0.8000)],
+    },
+    "rect_1v": {
+        "shape": "rect",
+        "landscape": True,
+        "blocks": [(0.3500, 0.1300, 0.6500, 0.8700)],
+    },
+    "rect_2h": {
+        "shape": "rect",
+        "landscape": True,
+        "blocks": [(0.2500, 0.1200, 0.7500, 0.4800),
+                   (0.2500, 0.5400, 0.7500, 0.9000)],
+    },
+    "rect_2v": {
+        "shape": "rect",
+        "landscape": True,
+        "blocks": [(0.2200, 0.1400, 0.4600, 0.8600),
+                   (0.5400, 0.1400, 0.7800, 0.8600)],
+    },
+    "rect_4h": {
+        "shape": "rect",
+        "landscape": True,
+        "blocks": [(0.1200, 0.1400, 0.4800, 0.4600),
+                   (0.5200, 0.1400, 0.8800, 0.4600),
+                   (0.1200, 0.5400, 0.4800, 0.8600),
+                   (0.5200, 0.5400, 0.8800, 0.8600)],
+    },
+    "rect_4v": {
+        "shape": "rect",
+        "landscape": True,
+        "blocks": [(0.1000, 0.1700, 0.2700, 0.8300),
+                   (0.3100, 0.1700, 0.4800, 0.8300),
+                   (0.5200, 0.1700, 0.6900, 0.8300),
+                   (0.7300, 0.1700, 0.9000, 0.8300)],
+    },
+    # --- mixed: horizontal rectangles with squares / circles (frames of squares and circles are square on the page)
+    "mix_rect_carre": {
+        "shape": "mixed",
+        "shapes": ["rect", "square"],
+        "landscape": True,
+        "blocks": [(0.0650, 0.2500, 0.5950, 0.7500),
+                   (0.6550, 0.2500, 0.9360, 0.7500)],
+    },
+    "mix_rect_cercle": {
+        "shape": "mixed",
+        "shapes": ["rect", "circle"],
+        "landscape": True,
+        "blocks": [(0.0650, 0.2500, 0.5950, 0.7500),
+                   (0.6550, 0.2500, 0.9360, 0.7500)],
+    },
+    "mix_2rect_2carres": {
+        "shape": "mixed",
+        "shapes": ["rect", "rect", "square", "square"],
+        "landscape": True,
+        "blocks": [(0.1550, 0.1600, 0.6150, 0.4600),
+                   (0.1550, 0.5400, 0.6150, 0.8400),
+                   (0.6750, 0.1600, 0.8436, 0.4600),
+                   (0.6750, 0.5400, 0.8436, 0.8400)],
+    },
+    "mix_2rect_2cercles": {
+        "shape": "mixed",
+        "shapes": ["rect", "rect", "circle", "circle"],
+        "landscape": True,
+        "blocks": [(0.1550, 0.1600, 0.6150, 0.4600),
+                   (0.1550, 0.5400, 0.6150, 0.8400),
+                   (0.6750, 0.1600, 0.8436, 0.4600),
+                   (0.6750, 0.5400, 0.8436, 0.8400)],
+    },
+    # --- circular blocks (frames are square on the page: width fraction = height fraction x H / W)
+    "cercle_1": {
+        "shape": "circle",
+        "landscape": True,
+        "blocks": [(0.33125, 0.2000, 0.66875, 0.8000)],
+    },
+    "cercle_2": {
+        "shape": "circle",
+        "landscape": True,
+        "blocks": [(0.1425, 0.2200, 0.4575, 0.7800),
+                   (0.5425, 0.2200, 0.8575, 0.7800)],
+    },
+    "cercle_3": {
+        "shape": "circle",
+        "landscape": True,
+        "blocks": [(0.09625, 0.2800, 0.34375, 0.7200),
+                   (0.37625, 0.2800, 0.62375, 0.7200),
+                   (0.65625, 0.2800, 0.90375, 0.7200)],
     },
 }
 
@@ -47,6 +144,19 @@ PRESET_LABELS = [
     ("3_blocs", "3 blocks (landscape)"),
     ("3_blocs_portrait", "3 blocks (portrait)"),
     ("4_blocs", "4 blocks (landscape)"),
+    ("rect_1h", "1 horizontal rectangle"),
+    ("rect_1v", "1 vertical rectangle"),
+    ("rect_2h", "2 horizontal rectangles"),
+    ("rect_2v", "2 vertical rectangles"),
+    ("rect_4h", "4 horizontal rectangles"),
+    ("rect_4v", "4 vertical rectangles"),
+    ("mix_rect_carre", "1 rectangle + 1 square"),
+    ("mix_rect_cercle", "1 rectangle + 1 circle"),
+    ("mix_2rect_2carres", "2 rectangles + 2 squares"),
+    ("mix_2rect_2cercles", "2 rectangles + 2 circles"),
+    ("cercle_1", "1 circle"),
+    ("cercle_2", "2 circles"),
+    ("cercle_3", "3 circles"),
 ]
 
 COLORS = [("beige", "Beige"), ("bleu", "Blue"), ("ardoise", "Slate"), ("sauge", "Sage"), ("perle", "Pearl")]
@@ -54,8 +164,15 @@ COLORS = [("beige", "Beige"), ("bleu", "Blue"), ("ardoise", "Slate"), ("sauge", 
 BACKGROUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backgrounds")
 
 
-def background_path(preset, color):
-    return os.path.join(BACKGROUND_DIR, "bg_%s_%s.webp" % (preset, color))
+def background_path(preset, color, transparent=False):
+    """Overlay image; `transparent` selects the variant that holds only the blocks (no paper, no shadow)."""
+    return os.path.join(BACKGROUND_DIR, "bg_%s_%s%s.webp" % (preset, color, "_nobg" if transparent else ""))
+
+
+def block_shapes(preset):
+    """Shape of each block: 'square', 'rect' or 'circle'."""
+    cfg = PRESETS[preset]
+    return cfg.get("shapes") or [cfg["shape"]] * len(cfg["blocks"])
 
 
 def default_page_size(preset, width_mm=None):

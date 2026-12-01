@@ -83,6 +83,30 @@ FR = {
     "3 blocks (landscape)": "3 blocs (paysage)",
     "3 blocks (portrait)": "3 blocs (portrait)",
     "4 blocks (landscape)": "4 blocs (paysage)",
+    "1 horizontal rectangle": "1 rectangle horizontal",
+    "1 vertical rectangle": "1 rectangle vertical",
+    "2 horizontal rectangles": "2 rectangles horizontaux",
+    "2 vertical rectangles": "2 rectangles verticaux",
+    "4 horizontal rectangles": "4 rectangles horizontaux",
+    "4 vertical rectangles": "4 rectangles verticaux",
+    "1 rectangle + 1 square": "1 rectangle + 1 carré",
+    "1 rectangle + 1 circle": "1 rectangle + 1 cercle",
+    "2 rectangles + 2 squares": "2 rectangles + 2 carrés",
+    "2 rectangles + 2 circles": "2 rectangles + 2 cercles",
+    "1 circle": "1 cercle",
+    "2 circles": "2 cercles",
+    "3 circles": "3 cercles",
+    "Remove the background (keep only the blocks)": "Retirer l'arrière-plan (garder seulement les blocs)",
+    "The page and the paper are transparent: only the block(s) remain, ready to be exported with a transparent "
+    "background.":
+        "La page et le papier sont transparents : seuls le ou les blocs restent, prêts à être exportés avec un fond "
+        "transparent.",
+    "The layout \"%s\" was already created by the plugin.": "La mise en page « %s » a déjà été créée par l'extension.",
+    "A layout named \"%s\" already exists.": "Une mise en page nommée « %s » existe déjà.",
+    "Overwrite it, or create a new layout?": "L'écraser, ou créer une nouvelle mise en page ?",
+    "Overwrite": "Écraser",
+    "Create a new one": "Créer une nouvelle",
+    "Cancel": "Annuler",
     "Preview: the grey areas are the blocks, where your maps will show.":
         "Aperçu : les zones grises sont les blocs, où vos cartes apparaîtront.",
     # texts

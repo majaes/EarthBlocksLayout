@@ -11,8 +11,8 @@
       "features_title": "Features",
       "features": [
         {
-          "title": "Five presets",
-          "text": "1, 2, 3, 3 portrait and 4 blocks."
+          "title": "18 presets",
+          "text": "square, rectangular (horizontal or vertical), circular and mixed blocks, from 1 to 4 blocks."
         },
         {
           "title": "Five colour themes",
@@ -20,7 +20,11 @@
         },
         {
           "title": "Live preview",
-          "text": "the chosen preset and colour are shown in the panel."
+          "text": "shows your maps, layers, texts, preset and colour as they will appear in the layout."
+        },
+        {
+          "title": "Transparent background",
+          "text": "remove the paper and keep only the block(s) to export with a transparent background."
         },
         {
           "title": "Texts",
@@ -29,6 +33,10 @@
         {
           "title": "Layers per block",
           "text": "all visible layers of the project, or a chosen subset."
+        },
+        {
+          "title": "Overwrite or create new",
+          "text": "when a layout of the plugin already exists, choose to overwrite it or create a new one."
         },
         {
           "title": "Editable maps",
@@ -48,8 +56,8 @@
       "features_title": "Fonctionnalités",
       "features": [
         {
-          "title": "Cinq modèles",
-          "text": "1, 2, 3, 3 portrait et 4 blocs."
+          "title": "18 modèles",
+          "text": "blocs carrés, rectangulaires (horizontaux ou verticaux), circulaires et mixtes, de 1 à 4 blocs."
         },
         {
           "title": "Cinq thèmes de couleur",
@@ -57,7 +65,11 @@
         },
         {
           "title": "Aperçu en direct",
-          "text": "le modèle et la couleur choisis s'affichent dans le panneau."
+          "text": "montre vos cartes, couches, textes, modèle et couleur tels qu'ils apparaîtront dans la mise en page."
+        },
+        {
+          "title": "Fond transparent",
+          "text": "retirez le papier et gardez seulement le ou les blocs pour exporter avec un fond transparent."
         },
         {
           "title": "Textes",
@@ -66,6 +78,10 @@
         {
           "title": "Couches par bloc",
           "text": "toutes les couches visibles du projet, ou une sélection."
+        },
+        {
+          "title": "Écraser ou créer",
+          "text": "si une mise en page de l'extension existe déjà, choisissez de l'écraser ou d'en créer une nouvelle."
         },
         {
           "title": "Cartes modifiables",
@@ -128,6 +144,18 @@
       {
         "q": "How do I get notified of new versions?",
         "a": "Tick \"Updates from anbmng.com\" in the About tab: QGIS then reports new versions itself."
+      },
+      {
+        "q": "How do I get only the block(s), without the paper?",
+        "a": "Tick \"Remove the background (keep only the blocks)\" in the panel. The page becomes transparent and each map is clipped to its block, so you can export a PNG with a transparent background."
+      },
+      {
+        "q": "What happens if I create a layout again?",
+        "a": "If the project already contains a layout made by the plugin, you can overwrite it or create a new one (named \"EarthBlocks 2\", \"EarthBlocks 3\"...)."
+      },
+      {
+        "q": "Which block shapes are available?",
+        "a": "Squares, horizontal and vertical rectangles, circles, and mixed presets (rectangles with squares or circles), with 1 to 4 blocks."
       }
     ],
     "fr": [
@@ -178,6 +206,18 @@
       {
         "q": "Comment être averti des nouvelles versions ?",
         "a": "Cochez « Mises à jour depuis anbmng.com » dans l'onglet À propos : QGIS signale alors lui-même les nouvelles versions."
+      },
+      {
+        "q": "Comment garder seulement le ou les blocs, sans le papier ?",
+        "a": "Cochez « Retirer l'arrière-plan (garder seulement les blocs) » dans le panneau. La page devient transparente et chaque carte est découpée à la forme de son bloc : vous pouvez exporter un PNG à fond transparent."
+      },
+      {
+        "q": "Que se passe-t-il si je crée une mise en page de nouveau ?",
+        "a": "Si le projet contient déjà une mise en page créée par l'extension, vous pouvez l'écraser ou en créer une nouvelle (nommée « EarthBlocks 2 », « EarthBlocks 3 »...)."
+      },
+      {
+        "q": "Quelles formes de blocs existent ?",
+        "a": "Carrés, rectangles horizontaux et verticaux, cercles, et modèles mixtes (rectangles avec carrés ou cercles), de 1 à 4 blocs."
       }
     ]
   },
@@ -194,6 +234,10 @@
     ]
   },
   "releases": {
+    "0.4.0": {
+      "en": "Rectangle, circle and mixed presets; live preview; no-background option.",
+      "fr": "Modèles rectangles, cercles et mixtes ; aperçu en direct ; option sans fond."
+    },
     "0.3.3": {
       "en": "More FAQ entries for the plugin page.",
       "fr": "FAQ étoffée pour la fiche du plugin."

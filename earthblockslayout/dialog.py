@@ -8,7 +8,7 @@ Tabs: Settings, Log, About (with the optional update repository)."""
 
 from qgis.core import QgsApplication, QgsMapLayer, QgsProject
 from qgis.gui import QgsCollapsibleGroupBox, QgsDoubleSpinBox
-from qgis.PyQt.QtCore import Qt, QTimer
+from qgis.PyQt.QtCore import Qt, QTimer, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QIcon, QImageReader, QPainter, QPixmap
 from qgis.PyQt.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
@@ -17,10 +17,10 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from . import builder, i18n, log, presets, updates
+from .preview import LayoutPreview
 from .about import about_html
 from .i18n import tr
 
-PREVIEW_BOX = (320, 190)   # the preview fits in this box (landscape and portrait pages)
 SWATCHES = {"beige": QColor(236, 210, 172), "bleu": QColor(70, 105, 160), "ardoise": QColor(34, 41, 56),
             "sauge": QColor(190, 206, 182), "perle": QColor(236, 239, 245)}
 
@@ -48,6 +48,8 @@ def _tool_button(icon_names, fallback_text, tooltip=""):
 class BlockLayers(QWidget):
     """Layer choice for one block: all visible layers, or a checked subset."""
 
+    changed = pyqtSignal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
         lay = QVBoxLayout(self)
@@ -61,6 +63,8 @@ class BlockLayers(QWidget):
         lay.addWidget(self.some_radio)
         lay.addWidget(self.list)
         self.some_radio.toggled.connect(self.list.setEnabled)
+        self.some_radio.toggled.connect(lambda *_: self.changed.emit())
+        self.list.itemChanged.connect(lambda *_: self.changed.emit())
         self.retranslate()
 
     def retranslate(self):
@@ -77,6 +81,7 @@ class BlockLayers(QWidget):
 
     def fill(self, layers):
         keep = self.checked_ids()
+        self.list.blockSignals(True)
         self.list.clear()
         for layer in layers:
             item = QListWidgetItem(layer.name())
@@ -87,6 +92,7 @@ class BlockLayers(QWidget):
             item.setCheckState(Qt.CheckState.Checked if layer.id() in keep else Qt.CheckState.Unchecked)
             item.setData(Qt.ItemDataRole.UserRole, layer.id())
             self.list.addItem(item)
+        self.list.blockSignals(False)
 
     def selected_layers(self):
         """None = visible layers of the project; otherwise the list of checked layers."""
@@ -107,13 +113,20 @@ class EarthBlocksPanel(QWidget):
         self.iface = iface
         self.dock = None   # set by the plugin
         self._tr_items = []   # (setter, English source text), re-applied on language change
-        self._preview_cache = {}
         self.block_widgets = []
+        self._preview = LayoutPreview(self)
+        self._preview_timer = QTimer(self)
+        self._preview_timer.setSingleShot(True)
+        self._preview_timer.timeout.connect(self._refresh_preview)
         self.setWindowTitle(tr("Create an Earth Blocks layout"))
         self.setMinimumWidth(360)
         self._build()
         self.refresh_layers()
-        self._update_preview()
+        self._preview.changed.connect(self._show_preview)
+        canvas = self.iface.mapCanvas()
+        canvas.extentsChanged.connect(self._schedule_preview)
+        canvas.layersChanged.connect(self._schedule_preview)
+        self._schedule_preview()
         i18n.add_listener(self.retranslate)
         log.add_listener(self._on_log)
         # the layer lists follow the project (debounced: several layers are often added at once)
@@ -146,6 +159,14 @@ class EarthBlocksPanel(QWidget):
             except (TypeError, RuntimeError):
                 pass
         self._project_timer.stop()
+        self._preview_timer.stop()
+        self._preview.cancel()
+        canvas = self.iface.mapCanvas()
+        for sig in (canvas.extentsChanged, canvas.layersChanged):
+            try:
+                sig.disconnect(self._schedule_preview)
+            except (TypeError, RuntimeError):
+                pass
         i18n.remove_listener(self.retranslate)
         log.remove_listener(self._on_log)
 
@@ -182,11 +203,6 @@ class EarthBlocksPanel(QWidget):
         self.preview = QLabel()
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v.addWidget(self.preview)
-        self.preview_note = QLabel()
-        self.preview_note.setWordWrap(True)
-        self.preview_note.setEnabled(False)
-        self._t(self.preview_note.setText, "Preview: the grey areas are the blocks, where your maps will show.")
-        v.addWidget(self.preview_note)
 
         self._label("Preset", v)
         self.preset_combo = QComboBox()
@@ -202,6 +218,11 @@ class EarthBlocksPanel(QWidget):
             pix.fill(SWATCHES[key])
             self.color_combo.addItem(QIcon(pix), "", key)
         v.addWidget(self.color_combo)
+
+        self.chk_nobg = QCheckBox()
+        self._t(self.chk_nobg.setText, "Remove the background (keep only the blocks)")
+        self._t(self.chk_nobg.setToolTip, "The page and the paper are transparent: only the block(s) remain, ready to be exported with a transparent background.")
+        v.addWidget(self.chk_nobg)
 
         self.grp_texts = QgsCollapsibleGroupBox()
         self._t(self.grp_texts.setTitle, "Texts")
@@ -306,7 +327,12 @@ class EarthBlocksPanel(QWidget):
         self.btn_reset.clicked.connect(self.reset)
         self.btn_close.clicked.connect(lambda: self.dock.hide() if self.dock is not None else self.close())
         self.preset_combo.currentIndexChanged.connect(self._on_preset_changed)
-        self.color_combo.currentIndexChanged.connect(self._update_preview)
+        self.color_combo.currentIndexChanged.connect(self._schedule_preview)
+        self.chk_nobg.toggled.connect(self._schedule_preview)
+        for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
+            edit.textChanged.connect(self._schedule_preview)
+        self.width_spin.valueChanged.connect(self._schedule_preview)
+        self.margin_spin.valueChanged.connect(self._schedule_preview)
         self._apply_static_texts()
 
     def _apply_static_texts(self):
@@ -338,29 +364,41 @@ class EarthBlocksPanel(QWidget):
             b.blockSignals(False)
 
     # ---- preview and block tabs ----------------------------------------
-    def _update_preview(self, *_):
-        preset, color = self.preset_combo.currentData(), self.color_combo.currentData()
-        if preset is None or color is None:
+    def _schedule_preview(self, *_):
+        self._preview_timer.start(350)   # debounced: typing, panning the canvas...
+
+    def _show_preview(self):
+        self.preview.setPixmap(self._preview.pixmap)
+
+    def _refresh_preview(self):
+        if self.dock is not None and not self.dock.isVisible():
             return
-        key = (preset, color)
-        if key not in self._preview_cache:
-            width, height = presets.default_page_size(preset)
-            ratio = min(PREVIEW_BOX[0] / width, PREVIEW_BOX[1] / height)
-            size_w, size_h = int(round(width * ratio)), int(round(height * ratio))
-            reader = QImageReader(presets.background_path(preset, color))
-            reader.setScaledSize(reader.size().scaled(size_w, size_h, Qt.AspectRatioMode.IgnoreAspectRatio))
-            image = reader.read()
-            pix = QPixmap(size_w, size_h)
-            pix.fill(QColor(205, 205, 205))   # what shows through the transparent blocks
-            if not image.isNull():
-                painter = QPainter(pix)
-                painter.drawImage(0, 0, image)
-                painter.end()
-            self._preview_cache[key] = pix
-        self.preview.setPixmap(self._preview_cache[key])
+        options = self.build_options()
+        canvas = self.iface.mapCanvas()
+        layers = [w.selected_layers() for w in self.block_widgets]
+        self._preview.update(options, layers, list(canvas.layers()), canvas.extent(),
+                             canvas.mapSettings().destinationCrs())
+
+    def build_options(self, name=None):
+        """Options of the layout from the panel settings."""
+        canvas = self.iface.mapCanvas()
+        return builder.BuildOptions(
+            preset=self.preset_combo.currentData(),
+            color=self.color_combo.currentData(),
+            name=name or self.name_edit.text().strip() or "EarthBlocks",
+            title=self.title_edit.text(),
+            subtitle=self.subtitle_edit.text(),
+            credits=self.credits_edit.text(),
+            width_mm=self.width_spin.value() or None,
+            margin_mm=self.margin_spin.value(),
+            extent=canvas.extent(),
+            crs=canvas.mapSettings().destinationCrs(),
+            layers_per_block=[w.selected_layers() for w in self.block_widgets],
+            transparent_background=self.chk_nobg.isChecked(),
+        )
 
     def _on_preset_changed(self, *_):
-        self._update_preview()
+        self._schedule_preview()
         self._rebuild_block_tabs()
 
     def _project_layers(self):
@@ -390,6 +428,7 @@ class EarthBlocksPanel(QWidget):
                         w.list.item(j).setCheckState(Qt.CheckState.Checked)
             else:
                 w.fill(layers)
+            w.changed.connect(self._schedule_preview)
             self.block_widgets.append(w)
             self.block_tabs.addTab(w, tr("Block %d") % (i + 1))
 
@@ -426,6 +465,7 @@ class EarthBlocksPanel(QWidget):
     def reset(self):
         self.preset_combo.setCurrentIndex(1)
         self.color_combo.setCurrentIndex(0)
+        self.chk_nobg.setChecked(False)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.clear()
         self.name_edit.setText("EarthBlocks")
@@ -434,33 +474,45 @@ class EarthBlocksPanel(QWidget):
         self.block_widgets = []
         self._rebuild_block_tabs()
 
+    def _ask_existing(self, name):
+        """When the project already has a layout made by the plugin (or one with this name), asks whether to
+        overwrite it or to create a new one. Returns the name to build with, or None to cancel."""
+        project = QgsProject.instance()
+        same = project.layoutManager().layoutByName(name)
+        made = builder.plugin_layouts(project)
+        if same is None and not made:
+            return name
+        target = same if same is not None else made[-1]
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle("Earth Blocks Layout")
+        if target.customProperty(builder.CREATED_KEY):
+            box.setText(tr("The layout \"%s\" was already created by the plugin.") % target.name())
+        else:
+            box.setText(tr("A layout named \"%s\" already exists.") % target.name())
+        box.setInformativeText(tr("Overwrite it, or create a new layout?"))
+        overwrite = box.addButton(tr("Overwrite"), QMessageBox.ButtonRole.DestructiveRole)
+        create_new = box.addButton(tr("Create a new one"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(tr("Cancel"), QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(create_new)
+        box.exec()
+        clicked = box.clickedButton()
+        if clicked is overwrite:
+            return target.name()
+        if clicked is create_new:
+            return builder.unique_name(name, project)
+        return None
+
     def create_layout(self):
         if b"webp" not in [bytes(f).lower() for f in QImageReader.supportedImageFormats()]:
             QMessageBox.warning(self, "Earth Blocks Layout",
                                 tr("This QGIS cannot read WebP images, which the overlay images need "
                                    "(Qt WebP plugin)."))
             return
-        name = self.name_edit.text().strip() or "EarthBlocks"
-        if QgsProject.instance().layoutManager().layoutByName(name) is not None:
-            answer = QMessageBox.question(
-                self, "Earth Blocks Layout", tr("A layout named \"%s\" already exists. Replace it?") % name)
-            if answer != QMessageBox.StandardButton.Yes:
-                return
-
-        canvas = self.iface.mapCanvas()
-        options = builder.BuildOptions(
-            preset=self.preset_combo.currentData(),
-            color=self.color_combo.currentData(),
-            name=name,
-            title=self.title_edit.text(),
-            subtitle=self.subtitle_edit.text(),
-            credits=self.credits_edit.text(),
-            width_mm=self.width_spin.value() or None,
-            margin_mm=self.margin_spin.value(),
-            extent=canvas.extent(),
-            crs=canvas.mapSettings().destinationCrs(),
-            layers_per_block=[w.selected_layers() for w in self.block_widgets],
-        )
+        name = self._ask_existing(self.name_edit.text().strip() or "EarthBlocks")
+        if name is None:
+            return
+        options = self.build_options(name)
         try:
             layout = builder.build_layout(options)
         except FileNotFoundError as exc:

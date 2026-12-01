@@ -5,7 +5,7 @@ sur une feuille de papier texturée, en un clic, avec un aperçu en direct du mo
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![Licence : GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.3.3-orange)
+![Version](https://img.shields.io/badge/version-0.4.0-orange)
 ![Langues : EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[English version](README.md)*
@@ -24,6 +24,12 @@ que chaque carte apparaît à travers, avec des coins arrondis. Chaque carte res
 |---|---|
 | ![2 blocs, beige](docs/images/layout_2_blocs_beige.png) | ![4 blocs, bleu](docs/images/layout_4_blocs_bleu.png) |
 
+**Modèles rectangulaires, mixtes et circulaires**, ici sans arrière-plan (seulement les blocs, affichés sur fond bleu) :
+
+| Rectangles + cercles | 3 cercles |
+|---|---|
+| ![Mixte](docs/images/layout_mix_nobg.png) | ![Cercles](docs/images/layout_cercles_nobg.png) |
+
 Le modèle **portrait** (3 blocs) :
 
 ![3 blocs portrait](docs/images/layout_3_blocs_portrait_beige.png)
@@ -38,8 +44,11 @@ Le modèle **portrait** (3 blocs) :
 
 - **Panneau ancré** à droite de la fenêtre QGIS, ouvert depuis le bouton de la barre d'outils ou depuis
   *Extensions ▸ Earth Blocks Layout*. Il s'ouvre aussi une fois juste après l'installation.
-- **Cinq modèles** : 1 bloc, 2 blocs, 3 blocs, 3 blocs portrait, 4 blocs, en **beige**, **bleu**, **ardoise**, **sauge** ou **perle**.
-- **Aperçu en direct** du modèle et de la couleur choisis ; les zones grises sont les blocs où vos cartes apparaîtront.
+- **18 modèles** : blocs carrés (1, 2, 3, 3 portrait, 4), rectangles horizontaux ou verticaux (1, 2, 4), rectangles mixtes
+  avec carrés ou cercles, et cercles (1, 2, 3), en **beige**, **bleu**, **ardoise**, **sauge** ou **perle**.
+- **Aperçu en direct** de la future mise en page : vos cartes avec les couches choisies, le modèle, la couleur et les textes.
+- **Retirer l'arrière-plan** pour garder seulement le ou les blocs sur une page transparente.
+- **Écraser ou créer** quand une mise en page de l'extension existe déjà dans le projet.
 - **Textes** : titre, sous-titre et crédits, placés au-dessus des blocs quel que soit le modèle.
 - **Couches par bloc** : chaque bloc affiche toutes les couches visibles du projet, ou une sélection (un onglet par
   bloc). Les listes suivent le projet quand des couches sont ajoutées ou retirées.

@@ -5,6 +5,20 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-01
+
+### Added
+- 13 new presets: horizontal and vertical rectangles (1, 2, 4), mixed rectangles with squares or circles, circles
+  (1, 2, 3). All five colour themes are available for each of them.
+- The preview of the panel shows the future layout: the maps with the chosen layers, the preset, the colour and the
+  title, subtitle and credits.
+- "Remove the background" option: only the block(s) remain, on a transparent page; each map is clipped to its block.
+- When the project already holds a layout made by the plugin, creating a new one asks to overwrite it or to create a
+  new one.
+
+### Changed
+- The preview note under the picture is removed.
+
 ## [0.3.3] - 2026-12-01
 
 ### Changed

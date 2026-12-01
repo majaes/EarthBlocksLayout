@@ -10,7 +10,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from qgis.core import (  # noqa: E402
-    QgsApplication, QgsLayoutItemLabel, QgsLayoutItemMap, QgsLayoutItemPicture, QgsProject, QgsRectangle,
+    QgsApplication, QgsLayoutItemLabel, QgsLayoutItemMap, QgsLayoutItemPicture, QgsLayoutItemShape, QgsProject,
+    QgsRectangle,
 )
 
 from earthblockslayout import builder, presets  # noqa: E402
@@ -23,7 +24,26 @@ class BuilderTest(unittest.TestCase):
     def test_every_background_exists(self):
         for key, _label in presets.PRESET_LABELS:
             for color, _ in presets.COLORS:
-                self.assertTrue(os.path.isfile(presets.background_path(key, color)), (key, color))
+                for transparent in (False, True):
+                    self.assertTrue(os.path.isfile(presets.background_path(key, color, transparent)),
+                                    (key, color, transparent))
+
+    def test_labels_cover_every_preset(self):
+        self.assertEqual(sorted(k for k, _ in presets.PRESET_LABELS), sorted(presets.PRESETS))
+
+    def test_shapes_and_square_frames(self):
+        for key, cfg in presets.PRESETS.items():
+            width, height = presets.default_page_size(key)
+            shapes = presets.block_shapes(key)
+            self.assertEqual(len(shapes), len(cfg["blocks"]), key)
+            for shape, (x1, y1, x2, y2) in zip(shapes, cfg["blocks"]):
+                ratio = (x2 - x1) * width / ((y2 - y1) * height)
+                if shape in ("square", "circle"):
+                    self.assertAlmostEqual(ratio, 1.0, delta=0.05, msg=key)
+                elif key.startswith("rect_") and key.endswith("v"):
+                    self.assertLess(ratio, 0.8, key)       # vertical rectangles
+                else:
+                    self.assertGreater(ratio, 1.2, key)    # horizontal rectangles (also in the mixed presets)
 
     def test_layouts_have_expected_items(self):
         for key, _label in presets.PRESET_LABELS:
@@ -38,6 +58,31 @@ class BuilderTest(unittest.TestCase):
             self.assertEqual(len(pics), 1)
             self.assertEqual(len(labels), 3)
             self.assertIs(project.layoutManager().layoutByName("T"), layout)
+
+    def test_transparent_background(self):
+        project = QgsProject()
+        opts = builder.BuildOptions(preset="mix_2rect_2cercles", color="sauge", name="N",
+                                    extent=QgsRectangle(0, 0, 10, 10), crs=project.crs(),
+                                    transparent_background=True)
+        layout = builder.build_layout(opts, project)
+        maps = [i for i in layout.items() if isinstance(i, QgsLayoutItemMap)]
+        shapes = [i for i in layout.items() if isinstance(i, QgsLayoutItemShape)]
+        pic = [i for i in layout.items() if isinstance(i, QgsLayoutItemPicture)][0]
+        self.assertEqual(len(shapes), 4)
+        self.assertTrue(all(m.itemClippingSettings().enabled() for m in maps))
+        self.assertTrue(pic.picturePath().endswith("_nobg.webp"))
+
+    def test_layouts_made_by_the_plugin_are_recognised(self):
+        project = QgsProject()
+        builder.build_layout(builder.BuildOptions(name="A"), project)
+        self.assertEqual([l.name() for l in builder.plugin_layouts(project)], ["A"])
+        self.assertEqual(builder.unique_name("A", project), "A 2")
+        self.assertEqual(builder.unique_name("Free", project), "Free")
+        builder.build_layout(builder.BuildOptions(name="A 2"), project)
+        self.assertEqual(builder.unique_name("A", project), "A 3")
+        # overwriting: same name -> one layout only
+        builder.build_layout(builder.BuildOptions(name="A", title="again"), project)
+        self.assertEqual(len(project.layoutManager().layouts()), 2)
 
     def test_page_size(self):
         self.assertEqual(presets.default_page_size("2_blocs"), (420.0, 236.25))
