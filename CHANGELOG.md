@@ -5,6 +5,12 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-01
+
+### Fixed
+- Maps now fill their whole frame: the canvas extent is cropped to the shape of the block (wide and tall rectangles,
+  circles) instead of leaving empty sides. Option "Fill each frame with the map" in Advanced to keep the old behaviour.
+
 ## [0.4.0] - 2026-12-01
 
 ### Added

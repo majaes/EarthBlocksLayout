@@ -254,6 +254,11 @@ class EarthBlocksPanel(QWidget):
         self.margin_spin = QgsDoubleSpinBox()
         self.margin_spin.setRange(0, 50)
         self.margin_spin.setDecimals(1)
+        self.chk_fill = QCheckBox()
+        self.chk_fill.setChecked(True)
+        self._t(self.chk_fill.setText, "Fill each frame with the map (crop the canvas extent)")
+        self._t(self.chk_fill.setToolTip, "Checked: the map fills the whole block, the canvas extent is cropped to its shape. Unchecked: the whole canvas extent is kept and wide or tall blocks show more around it.")
+        af.addRow(self.chk_fill)
         self.lbl_name, self.lbl_width, self.lbl_margin = QLabel(), QLabel(), QLabel()
         for lbl, text, w in ((self.lbl_name, "Layout name", self.name_edit),
                              (self.lbl_width, "Page width (mm)", self.width_spin),
@@ -329,6 +334,7 @@ class EarthBlocksPanel(QWidget):
         self.preset_combo.currentIndexChanged.connect(self._on_preset_changed)
         self.color_combo.currentIndexChanged.connect(self._schedule_preview)
         self.chk_nobg.toggled.connect(self._schedule_preview)
+        self.chk_fill.toggled.connect(self._schedule_preview)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.textChanged.connect(self._schedule_preview)
         self.width_spin.valueChanged.connect(self._schedule_preview)
@@ -395,6 +401,7 @@ class EarthBlocksPanel(QWidget):
             crs=canvas.mapSettings().destinationCrs(),
             layers_per_block=[w.selected_layers() for w in self.block_widgets],
             transparent_background=self.chk_nobg.isChecked(),
+            fill_frames=self.chk_fill.isChecked(),
         )
 
     def _on_preset_changed(self, *_):
@@ -466,6 +473,7 @@ class EarthBlocksPanel(QWidget):
         self.preset_combo.setCurrentIndex(1)
         self.color_combo.setCurrentIndex(0)
         self.chk_nobg.setChecked(False)
+        self.chk_fill.setChecked(True)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.clear()
         self.name_edit.setText("EarthBlocks")

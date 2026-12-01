@@ -13,7 +13,7 @@ background."""
 import os
 
 from qgis.core import (
-    Qgis, QgsFillSymbol, QgsLayoutItemLabel, QgsLayoutItemMap, QgsLayoutItemPicture, QgsLayoutItemShape,
+    Qgis, QgsFillSymbol, QgsRectangle, QgsLayoutItemLabel, QgsLayoutItemMap, QgsLayoutItemPicture, QgsLayoutItemShape,
     QgsLayoutMeasurement, QgsLayoutSize, QgsPrintLayout, QgsProject, QgsTextFormat,
 )
 from qgis.PyQt.QtCore import QRectF, Qt
@@ -43,7 +43,7 @@ class BuildOptions(object):
 
     def __init__(self, preset="2_blocs", color="beige", name="EarthBlocks", title="", subtitle="", credits="",
                  width_mm=None, margin_mm=0.0, extent=None, crs=None, layers_per_block=None,
-                 transparent_background=False):
+                 transparent_background=False, fill_frames=True):
         self.preset = preset
         self.color = color
         self.name = name
@@ -56,6 +56,7 @@ class BuildOptions(object):
         self.crs = crs
         self.layers_per_block = layers_per_block or []
         self.transparent_background = transparent_background
+        self.fill_frames = fill_frames
 
 
 # ---- geometry shared by the layout and the panel preview ---------------------------------------------------------
@@ -100,6 +101,21 @@ def label_specs(preset, color, width, height, title, subtitle, credits):
         dict(text=credits, x=6, y=height - 9, w=width * 0.6, h=6, size=6 * scale * 1.6,
              bold=False, italic=False, align="left", color=text_color),
     ]
+
+
+def frame_extent(extent, frame_w, frame_h, fill=True):
+    """Extent shown in a frame of the given size. With `fill` the canvas extent is cropped (centred) to the aspect of
+    the frame, so the map fills the whole frame; otherwise the whole extent is kept and the frame shows more."""
+    if extent is None or extent.isEmpty() or not fill or frame_w <= 0 or frame_h <= 0:
+        return extent
+    frame_ratio = frame_w / frame_h
+    ratio = extent.width() / extent.height()
+    cx, cy = extent.center().x(), extent.center().y()
+    if frame_ratio > ratio:      # wider frame: keep the width, crop the height
+        w, h = extent.width(), extent.width() / frame_ratio
+    else:                        # taller frame: keep the height, crop the width
+        w, h = extent.height() * frame_ratio, extent.height()
+    return QgsRectangle(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
 
 
 # ---- layouts created by the plugin --------------------------------------------------------------------------------
@@ -215,7 +231,7 @@ def build_layout(options, project=None, register=True):
         item.setBackgroundEnabled(not transparent)
         layout.addLayoutItem(item)
         if extent is not None and not extent.isEmpty():
-            item.zoomToExtent(extent)
+            item.zoomToExtent(frame_extent(extent, w, h, options.fill_frames))
         if i < len(options.layers_per_block) and options.layers_per_block[i]:
             item.setLayers(list(options.layers_per_block[i]))
             item.setKeepLayerSet(True)

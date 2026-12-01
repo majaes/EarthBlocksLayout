@@ -40,12 +40,13 @@ class LayoutPreview(QObject):
         for i, (x, y, w, h) in enumerate(frames):
             layers = layers_per_block[i] if i < len(layers_per_block) and layers_per_block[i] else default_layers
             fw, fh = max(1, int(round(w * ratio))), max(1, int(round(h * ratio)))
+            block_extent = builder.frame_extent(extent, w, h, options.fill_frames)
             key = (options.preset, i, fw, fh, tuple(layer.id() for layer in layers),
-                   extent.toString(4) if extent is not None and not extent.isEmpty() else "",
+                   block_extent.toString(4) if block_extent is not None and not block_extent.isEmpty() else "",
                    crs.authid() if crs is not None else "", options.margin_mm)
             if self._keys.get(i) != key:
                 self._keys[i] = key
-                self._start_job(i, key, layers, extent, crs, QSize(fw, fh))
+                self._start_job(i, key, layers, block_extent, crs, QSize(fw, fh))
         for i in [k for k in self._keys if k >= len(frames)]:   # preset with fewer blocks
             self._cancel(i)
             self._keys.pop(i, None)

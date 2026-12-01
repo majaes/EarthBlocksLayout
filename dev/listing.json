@@ -23,6 +23,10 @@
           "text": "shows your maps, layers, texts, preset and colour as they will appear in the layout."
         },
         {
+          "title": "Maps fill the blocks",
+          "text": "the canvas extent is cropped to the shape of each block (option)."
+        },
+        {
           "title": "Transparent background",
           "text": "remove the paper and keep only the block(s) to export with a transparent background."
         },
@@ -66,6 +70,10 @@
         {
           "title": "Aperçu en direct",
           "text": "montre vos cartes, couches, textes, modèle et couleur tels qu'ils apparaîtront dans la mise en page."
+        },
+        {
+          "title": "Cartes qui remplissent les blocs",
+          "text": "l'étendue du canevas est recadrée à la forme de chaque bloc (option)."
         },
         {
           "title": "Fond transparent",
@@ -156,6 +164,10 @@
       {
         "q": "Which block shapes are available?",
         "a": "Squares, horizontal and vertical rectangles, circles, and mixed presets (rectangles with squares or circles), with 1 to 4 blocks."
+      },
+      {
+        "q": "Why is my map cropped in the blocks?",
+        "a": "By default each map fills its block, so the canvas extent is cropped to the block shape. Untick \"Fill each frame with the map\" in Advanced to keep the whole canvas extent."
       }
     ],
     "fr": [
@@ -218,6 +230,10 @@
       {
         "q": "Quelles formes de blocs existent ?",
         "a": "Carrés, rectangles horizontaux et verticaux, cercles, et modèles mixtes (rectangles avec carrés ou cercles), de 1 à 4 blocs."
+      },
+      {
+        "q": "Pourquoi ma carte est-elle recadrée dans les blocs ?",
+        "a": "Par défaut, chaque carte remplit son bloc : l'étendue du canevas est recadrée à la forme du bloc. Décochez « Remplir chaque cadre avec la carte » dans Avancé pour garder toute l'étendue du canevas."
       }
     ]
   },
@@ -234,6 +250,10 @@
     ]
   },
   "releases": {
+    "0.4.1": {
+      "en": "Maps fill their frames in every preset.",
+      "fr": "Les cartes remplissent leurs cadres dans tous les modèles."
+    },
     "0.4.0": {
       "en": "Rectangle, circle and mixed presets; live preview; no-background option.",
       "fr": "Modèles rectangles, cercles et mixtes ; aperçu en direct ; option sans fond."

@@ -5,7 +5,7 @@ sur une feuille de papier texturée, en un clic, avec un aperçu en direct du mo
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![Licence : GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.4.0-orange)
+![Version](https://img.shields.io/badge/version-0.4.1-orange)
 ![Langues : EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[English version](README.md)*
@@ -52,7 +52,7 @@ Le modèle **portrait** (3 blocs) :
 - **Textes** : titre, sous-titre et crédits, placés au-dessus des blocs quel que soit le modèle.
 - **Couches par bloc** : chaque bloc affiche toutes les couches visibles du projet, ou une sélection (un onglet par
   bloc). Les listes suivent le projet quand des couches sont ajoutées ou retirées.
-- **Les cartes démarrent sur l'étendue du canevas actuel** ; chacune est une carte de mise en page normale, à régler
+- **Les cartes démarrent sur l'étendue du canevas actuel**, recadrée pour remplir chaque bloc (option dans *Avancé*) ; chacune est une carte de mise en page normale, à régler
   dans le Gestionnaire de mises en page.
 - **Avancé** : nom de la mise en page (une mise en page du même nom est remplacée après confirmation), largeur de
   page, marge supplémentaire autour de chaque cadre de carte.

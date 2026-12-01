@@ -5,7 +5,7 @@ of paper, in one click, with a live preview of the chosen preset.
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![License: GPL v3+](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.4.0-orange)
+![Version](https://img.shields.io/badge/version-0.4.1-orange)
 ![Languages: EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[Version française](README.fr.md)*
@@ -52,7 +52,8 @@ The **portrait** preset (3 blocks):
 - **Texts**: title, subtitle and credits, placed above the blocks whatever the preset.
 - **Layers per block**: every block shows all visible layers of the project, or a chosen subset (one tab per block).
   The lists follow the project when layers are added or removed.
-- **Maps start on the current canvas extent**; each one is a normal layout map to adjust in the Layout Designer.
+- **Maps start on the current canvas extent**, cropped to fill each block (option in *Advanced*); each one is a normal
+  layout map to adjust in the Layout Designer.
 - **Advanced**: layout name (an existing layout of the same name is replaced after confirmation), page width, extra
   margin around each map frame.
 - **Log tab** (save / copy / clear) and a **Reset** button.

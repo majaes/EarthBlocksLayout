@@ -105,6 +105,11 @@ FR = {
     "A layout named \"%s\" already exists.": "Une mise en page nommée « %s » existe déjà.",
     "Overwrite it, or create a new layout?": "L'écraser, ou créer une nouvelle mise en page ?",
     "Overwrite": "Écraser",
+    "Fill each frame with the map (crop the canvas extent)": "Remplir chaque cadre avec la carte (recadrer l'étendue du canevas)",
+    "Checked: the map fills the whole block, the canvas extent is cropped to its shape. Unchecked: the whole canvas "
+    "extent is kept and wide or tall blocks show more around it.":
+        "Coché : la carte remplit tout le bloc, l'étendue du canevas est recadrée à sa forme. Décoché : toute l'étendue "
+        "du canevas est conservée et les blocs larges ou hauts montrent davantage autour.",
     "Create a new one": "Créer une nouvelle",
     "Cancel": "Annuler",
     "Preview: the grey areas are the blocks, where your maps will show.":

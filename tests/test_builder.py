@@ -84,6 +84,17 @@ class BuilderTest(unittest.TestCase):
         builder.build_layout(builder.BuildOptions(name="A", title="again"), project)
         self.assertEqual(len(project.layoutManager().layouts()), 2)
 
+    def test_frame_extent_fills_the_frame(self):
+        ext = QgsRectangle(0, 0, 8, 6)                      # canvas 4:3
+        wide = builder.frame_extent(ext, 200, 50)           # 4:1 -> keep the width, crop the height
+        self.assertAlmostEqual(wide.width(), 8)
+        self.assertAlmostEqual(wide.height(), 2)
+        tall = builder.frame_extent(ext, 50, 100)           # 1:2 -> keep the height, crop the width
+        self.assertAlmostEqual(tall.height(), 6)
+        self.assertAlmostEqual(tall.width(), 3)
+        self.assertAlmostEqual(tall.center().x(), 4)
+        self.assertIs(builder.frame_extent(ext, 200, 50, fill=False), ext)
+
     def test_page_size(self):
         self.assertEqual(presets.default_page_size("2_blocs"), (420.0, 236.25))
         self.assertEqual(presets.default_page_size("3_blocs_portrait"), (240.0, 300.0))
