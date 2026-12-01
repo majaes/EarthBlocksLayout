@@ -105,6 +105,8 @@ FR = {
     "A layout named \"%s\" already exists.": "Une mise en page nommée « %s » existe déjà.",
     "Overwrite it, or create a new layout?": "L'écraser, ou créer une nouvelle mise en page ?",
     "Overwrite": "Écraser",
+    "Support Earth Blocks Layout": "Soutenir Earth Blocks Layout",
+    "Coming soon: support the development of Earth Blocks Layout": "Bientôt : soutenir le développement d'Earth Blocks Layout",
     "Fill each frame with the map (crop the canvas extent)": "Remplir chaque cadre avec la carte (recadrer l'étendue du canevas)",
     "Checked: the map fills the whole block, the canvas extent is cropped to its shape. Unchecked: the whole canvas "
     "extent is kept and wide or tall blocks show more around it.":

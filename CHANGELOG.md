@@ -7,6 +7,9 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [0.4.1] - 2026-12-01
 
+### Added
+- Inactive "Support Earth Blocks Layout" button at the bottom of the panel (the donation page is not set up yet).
+
 ### Fixed
 - Maps now fill their whole frame: the canvas extent is cropped to the shape of the block (wide and tall rectangles,
   circles) instead of leaving empty sides. Option "Fill each frame with the map" in Advanced to keep the old behaviour.

@@ -327,6 +327,12 @@ class EarthBlocksPanel(QWidget):
         row.addWidget(self.btn_create)
         row.addWidget(self.btn_close)
         root.addLayout(row)
+        # support button, inactive until the donation page exists (same as the author's other plugins)
+        self.btn_support = QPushButton()
+        self._t(self.btn_support.setText, "Support Earth Blocks Layout")
+        self._t(self.btn_support.setToolTip, "Coming soon: support the development of Earth Blocks Layout")
+        self.btn_support.setEnabled(False)
+        root.addWidget(self.btn_support)
 
         self.btn_create.clicked.connect(self.create_layout)
         self.btn_reset.clicked.connect(self.reset)
