@@ -10,13 +10,34 @@
       ],
       "features_title": "Features",
       "features": [
-        {"title": "Five presets", "text": "1, 2, 3, 3 portrait and 4 blocks."},
-        {"title": "Five colour themes", "text": "beige, blue, slate, sage and pearl."},
-        {"title": "Live preview", "text": "the chosen preset and colour are shown in the panel."},
-        {"title": "Texts", "text": "title, subtitle and credits, placed above the blocks."},
-        {"title": "Layers per block", "text": "all visible layers of the project, or a chosen subset."},
-        {"title": "Editable maps", "text": "extent, scale and layers stay adjustable in the Layout Designer."},
-        {"title": "Docked panel", "text": "follows the QGIS theme; English and French interface."}
+        {
+          "title": "Five presets",
+          "text": "1, 2, 3, 3 portrait and 4 blocks."
+        },
+        {
+          "title": "Five colour themes",
+          "text": "beige, blue, slate, sage and pearl."
+        },
+        {
+          "title": "Live preview",
+          "text": "the chosen preset and colour are shown in the panel."
+        },
+        {
+          "title": "Texts",
+          "text": "title, subtitle and credits, placed above the blocks."
+        },
+        {
+          "title": "Layers per block",
+          "text": "all visible layers of the project, or a chosen subset."
+        },
+        {
+          "title": "Editable maps",
+          "text": "extent, scale and layers stay adjustable in the Layout Designer."
+        },
+        {
+          "title": "Docked panel",
+          "text": "follows the QGIS theme; English and French interface."
+        }
       ],
       "outro": []
     },
@@ -26,31 +47,138 @@
       ],
       "features_title": "Fonctionnalités",
       "features": [
-        {"title": "Cinq modèles", "text": "1, 2, 3, 3 portrait et 4 blocs."},
-        {"title": "Cinq thèmes de couleur", "text": "beige, bleu, ardoise, sauge et perle."},
-        {"title": "Aperçu en direct", "text": "le modèle et la couleur choisis s'affichent dans le panneau."},
-        {"title": "Textes", "text": "titre, sous-titre et crédits, placés au-dessus des blocs."},
-        {"title": "Couches par bloc", "text": "toutes les couches visibles du projet, ou une sélection."},
-        {"title": "Cartes modifiables", "text": "étendue, échelle et couches se règlent dans le Gestionnaire de mises en page."},
-        {"title": "Panneau ancré", "text": "suit le thème de QGIS ; interface en français et en anglais."}
+        {
+          "title": "Cinq modèles",
+          "text": "1, 2, 3, 3 portrait et 4 blocs."
+        },
+        {
+          "title": "Cinq thèmes de couleur",
+          "text": "beige, bleu, ardoise, sauge et perle."
+        },
+        {
+          "title": "Aperçu en direct",
+          "text": "le modèle et la couleur choisis s'affichent dans le panneau."
+        },
+        {
+          "title": "Textes",
+          "text": "titre, sous-titre et crédits, placés au-dessus des blocs."
+        },
+        {
+          "title": "Couches par bloc",
+          "text": "toutes les couches visibles du projet, ou une sélection."
+        },
+        {
+          "title": "Cartes modifiables",
+          "text": "étendue, échelle et couches se règlent dans le Gestionnaire de mises en page."
+        },
+        {
+          "title": "Panneau ancré",
+          "text": "suit le thème de QGIS ; interface en français et en anglais."
+        }
       ],
       "outro": []
     }
   },
   "faq": {
     "en": [
-      {"q": "Does Earth Blocks Layout need an Internet connection?", "a": "No. It works offline and sends no request."},
-      {"q": "Which QGIS versions are supported?", "a": "QGIS 3.44 and later (Qt5) and QGIS 4.x (Qt6)."},
-      {"q": "Can I edit the maps after the layout is created?", "a": "Yes. Each block is a normal layout map: change its extent, scale or layers in the Layout Designer."},
-      {"q": "Does it work on Mac and Linux?", "a": "It is pure Python with no extra library, but it has only been tested on Windows 11."},
-      {"q": "How do I get notified of new versions?", "a": "Tick \"Updates from anbmng.com\" in the About tab: QGIS then reports new versions itself."}
+      {
+        "q": "Does Earth Blocks Layout need an Internet connection?",
+        "a": "No. It works offline and sends no request."
+      },
+      {
+        "q": "Which QGIS versions are supported?",
+        "a": "QGIS 3.44 and later (Qt5) and QGIS 4.x (Qt6)."
+      },
+      {
+        "q": "Does it work on Mac and Linux?",
+        "a": "It is pure Python with no extra library, but it has only been tested on Windows 11."
+      },
+      {
+        "q": "Can I edit the maps after the layout is created?",
+        "a": "Yes. Each block is a normal layout map: select it in the Layout Designer and change its extent, scale or layers in Item Properties. The title, subtitle and credits are normal labels too."
+      },
+      {
+        "q": "How do I show different layers in each block?",
+        "a": "In the panel, open \"Layers shown in each block\", pick a block tab, choose \"Only these layers\" and tick the layers. By default every block shows all visible layers of the project."
+      },
+      {
+        "q": "Why do all my blocks show the same view?",
+        "a": "The maps start on the current map canvas extent. To give each block its own view, select it in the Layout Designer and set its extent or scale in Item Properties."
+      },
+      {
+        "q": "Can I change the page size?",
+        "a": "Yes, in \"Advanced\" set the page width in millimetres. The default is 420 mm wide (16:9) in landscape and 240 mm wide (4:5) in portrait; the height follows the ratio."
+      },
+      {
+        "q": "How do I export the result?",
+        "a": "Like any QGIS layout: Layout > Export as PDF or Export as Image. The overlay is a raster image, so use a resolution high enough for your output."
+      },
+      {
+        "q": "Does the plugin change my project data?",
+        "a": "No layer is modified. It only adds a print layout to your project, which is saved with it. A layout with the same name is replaced after confirmation."
+      },
+      {
+        "q": "How do I get a 3D look?",
+        "a": "Put the DEM hillshade above the colour palette with the Multiply blend mode, at 40-60 % opacity."
+      },
+      {
+        "q": "Where does the Earth Blocks style come from, and is the plugin free?",
+        "a": "The look is inspired by the ArcGIS Pro project Earth Blocks by John Nelson; this plugin is an independent implementation, not affiliated with him or Esri. It is free software under the GNU GPL v3 or later."
+      },
+      {
+        "q": "How do I get notified of new versions?",
+        "a": "Tick \"Updates from anbmng.com\" in the About tab: QGIS then reports new versions itself."
+      }
     ],
     "fr": [
-      {"q": "Earth Blocks Layout nécessite-t-elle une connexion Internet ?", "a": "Non. Elle fonctionne hors ligne et n'envoie aucune requête."},
-      {"q": "Quelles versions de QGIS sont compatibles ?", "a": "QGIS 3.44 et suivants (Qt5) et QGIS 4.x (Qt6)."},
-      {"q": "Puis-je modifier les cartes après la création ?", "a": "Oui. Chaque bloc est une carte de mise en page normale : étendue, échelle et couches se règlent dans le Gestionnaire de mises en page."},
-      {"q": "Fonctionne-t-elle sur Mac et Linux ?", "a": "C'est du Python pur, sans bibliothèque supplémentaire, mais elle n'a été testée que sous Windows 11."},
-      {"q": "Comment être averti des nouvelles versions ?", "a": "Cochez « Mises à jour depuis anbmng.com » dans l'onglet À propos : QGIS signale alors lui-même les nouvelles versions."}
+      {
+        "q": "Earth Blocks Layout nécessite-t-elle une connexion Internet ?",
+        "a": "Non. Elle fonctionne hors ligne et n'envoie aucune requête."
+      },
+      {
+        "q": "Quelles versions de QGIS sont compatibles ?",
+        "a": "QGIS 3.44 et suivants (Qt5) et QGIS 4.x (Qt6)."
+      },
+      {
+        "q": "Fonctionne-t-elle sur Mac et Linux ?",
+        "a": "C'est du Python pur, sans bibliothèque supplémentaire, mais elle n'a été testée que sous Windows 11."
+      },
+      {
+        "q": "Puis-je modifier les cartes après la création de la mise en page ?",
+        "a": "Oui. Chaque bloc est une carte de mise en page normale : sélectionnez-le dans le Gestionnaire de mises en page et changez son étendue, son échelle ou ses couches dans Propriétés de l'objet. Le titre, le sous-titre et les crédits sont aussi des étiquettes normales."
+      },
+      {
+        "q": "Comment afficher des couches différentes dans chaque bloc ?",
+        "a": "Dans le panneau, ouvrez « Couches affichées dans chaque bloc », choisissez l'onglet d'un bloc, sélectionnez « Seulement ces couches » et cochez les couches. Par défaut, chaque bloc affiche toutes les couches visibles du projet."
+      },
+      {
+        "q": "Pourquoi tous mes blocs montrent-ils la même vue ?",
+        "a": "Les cartes démarrent sur l'étendue du canevas actuel. Pour donner une vue propre à chaque bloc, sélectionnez-le dans le Gestionnaire de mises en page et réglez son étendue ou son échelle dans Propriétés de l'objet."
+      },
+      {
+        "q": "Puis-je changer la taille de la page ?",
+        "a": "Oui, dans « Avancé », indiquez la largeur de page en millimètres. Par défaut : 420 mm de large (16:9) en paysage et 240 mm (4:5) en portrait ; la hauteur suit le rapport."
+      },
+      {
+        "q": "Comment exporter le résultat ?",
+        "a": "Comme toute mise en page QGIS : Mise en page > Exporter au format PDF ou Exporter comme image. L'image de fond est un raster : choisissez une résolution adaptée à votre sortie."
+      },
+      {
+        "q": "L'extension modifie-t-elle les données de mon projet ?",
+        "a": "Aucune couche n'est modifiée. Elle ajoute seulement une mise en page au projet, enregistrée avec lui. Une mise en page du même nom est remplacée après confirmation."
+      },
+      {
+        "q": "Comment obtenir un effet 3D ?",
+        "a": "Placez l'ombrage du MNT au-dessus de la palette de couleurs en mode de fusion « Produit », avec 40 à 60 % d'opacité."
+      },
+      {
+        "q": "D'où vient le style Earth Blocks, et l'extension est-elle libre ?",
+        "a": "Le style s'inspire du projet ArcGIS Pro Earth Blocks de John Nelson ; l'extension est une implémentation indépendante, sans affiliation avec lui ni Esri. C'est un logiciel libre sous licence GNU GPL v3 ou ultérieure."
+      },
+      {
+        "q": "Comment être averti des nouvelles versions ?",
+        "a": "Cochez « Mises à jour depuis anbmng.com » dans l'onglet À propos : QGIS signale alors lui-même les nouvelles versions."
+      }
     ]
   },
   "dataSafety": {
@@ -66,12 +194,37 @@
     ]
   },
   "releases": {
-    "0.3.2": {"en": "Listing data for anbmng.com added to the package.", "fr": "Données de fiche pour anbmng.com ajoutées au paquet."},
-    "0.3.1": {"en": "New icon; shorter description.", "fr": "Nouvelle icône ; description raccourcie."},
-    "0.3.0": {"en": "Slate, sage and pearl themes.", "fr": "Thèmes ardoise, sauge et perle."},
-    "0.2.2": {"en": "Credit to John Nelson's Earth Blocks project.", "fr": "Mention du projet Earth Blocks de John Nelson."},
-    "0.2.1": {"en": "Title no longer overlaps the 4-block preset.", "fr": "Le titre ne chevauche plus le modèle 4 blocs."},
-    "0.2.0": {"en": "New docked panel (Settings, Log, About).", "fr": "Nouveau panneau ancré (Paramètres, Journal, À propos)."},
-    "0.1.0": {"en": "First release.", "fr": "Première version."}
+    "0.3.3": {
+      "en": "More FAQ entries for the plugin page.",
+      "fr": "FAQ étoffée pour la fiche du plugin."
+    },
+    "0.3.2": {
+      "en": "Listing data for anbmng.com added to the package.",
+      "fr": "Données de fiche pour anbmng.com ajoutées au paquet."
+    },
+    "0.3.1": {
+      "en": "New icon; shorter description.",
+      "fr": "Nouvelle icône ; description raccourcie."
+    },
+    "0.3.0": {
+      "en": "Slate, sage and pearl themes.",
+      "fr": "Thèmes ardoise, sauge et perle."
+    },
+    "0.2.2": {
+      "en": "Credit to John Nelson's Earth Blocks project.",
+      "fr": "Mention du projet Earth Blocks de John Nelson."
+    },
+    "0.2.1": {
+      "en": "Title no longer overlaps the 4-block preset.",
+      "fr": "Le titre ne chevauche plus le modèle 4 blocs."
+    },
+    "0.2.0": {
+      "en": "New docked panel (Settings, Log, About).",
+      "fr": "Nouveau panneau ancré (Paramètres, Journal, À propos)."
+    },
+    "0.1.0": {
+      "en": "First release.",
+      "fr": "Première version."
+    }
   }
 }

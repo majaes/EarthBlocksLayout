@@ -5,6 +5,11 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-01
+
+### Changed
+- FAQ of the anbmng.com plugin page expanded to 12 questions specific to this plugin.
+
 ## [0.3.2] - 2026-12-01
 
 ### Added
