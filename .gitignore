@@ -12,3 +12,6 @@ Thumbs.db
 
 # QGIS style databases created by stray runs
 *_styles.db
+
+# Draft artwork (the final overlays are in earthblockslayout/backgrounds)
+proposals/
