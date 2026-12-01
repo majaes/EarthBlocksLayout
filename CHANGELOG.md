@@ -5,6 +5,12 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-01
+
+### Added
+- Every build embeds `anbmng_listing.json` (description, features, FAQ, data safety, brief release note) so that
+  anbmng.com can fill the plugin page on upload. Source: `dev/listing.json`.
+
 ## [0.3.1] - 2026-11-30
 
 ### Changed

@@ -47,8 +47,10 @@ Before a release also check the dialog by hand on QGIS 3.44 (Qt5) and QGIS 4 (Qt
 
 ## Release process
 
-1. Bump `version=` and `changelog=` in `earthblockslayout/metadata.txt`; add a `## [x.y.z] - date` section to
-   `CHANGELOG.md`.
+1. Bump `version=` in `earthblockslayout/metadata.txt` and add a **brief** line for the new version in its `changelog=`,
+   in `dev/listing.json` (`releases`, EN and FR) and in `CHANGELOG.md`. Keep `dev/listing.json` (tagline, features,
+   FAQ, data safety) up to date: the build embeds it as `anbmng_listing.json`, which anbmng.com reads on upload
+   (the build stops if the tagline is over 50 characters or the current version has no release note).
 2. `python dev/build_zip.py` (check the size stays under 25 MB).
 3. Commit (`Release x.y.z`), tag `vx.y.z`, push the commit and the tag: the workflow publishes the GitHub release.
 4. Upload the zip on <https://plugins.qgis.org/plugins/add/> (OSGeo account) and on the anbmng.com admin.
