@@ -5,6 +5,18 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
+### Added
+- Soft cast shadows on every shape and border type, with a circular dial for the direction of the light and a
+  checkbox to remove the shadow. The shadows are vector shapes with a blur effect, editable in the layout.
+- Translucent border redrawn after a glass tile: milky lit edges, thick layered amber edge, glints.
+
+### Changed
+- The overlays now hold only the blocks; the paper, the shadows and the maps are separate layout items. The ten
+  images taken from the ArcGIS Pro project are no longer shipped: every overlay is original artwork.
+- The maps are always clipped to the shape of their block.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added

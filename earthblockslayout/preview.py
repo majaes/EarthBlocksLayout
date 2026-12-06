@@ -1,20 +1,33 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 ANABA MANGA
-"""Preview of the layout that will be created: the maps of the blocks (current canvas extent and chosen layers),
-the overlay of the chosen preset and colour, and the title / subtitle / credits.
+"""Preview of the layout that will be created: paper, shadows, the maps of the blocks (current canvas extent and
+chosen layers), the overlay of the chosen border, preset and colour, and the title / subtitle / credits.
 
-The maps are rendered in the background (one job per block) and cached: changing a text, the colour or the
-background option only repaints."""
+The maps are rendered in the background (one job per block) and cached: changing a text, the colour, the light
+direction or the background option only repaints."""
 
 from qgis.core import QgsMapRendererParallelJob, QgsMapSettings
 from qgis.PyQt.QtCore import QObject, QRectF, QSize, Qt, pyqtSignal
-from qgis.PyQt.QtGui import QColor, QFont, QImage, QImageReader, QPainter, QPainterPath, QPixmap, QTextOption
+from qgis.PyQt.QtGui import (
+    QColor, QFont, QImage, QImageReader, QPainter, QPainterPath, QPixmap, QTextOption,
+)
 
 from . import builder, presets
 
 BOX = (330, 215)            # the preview fits in this box, in pixels
 MAP_BG = QColor(235, 235, 235)
+
+
+def _block_path(window, ratio):
+    x, y, w, h, shape, radius = window
+    rect = QRectF(x * ratio, y * ratio, w * ratio, h * ratio)
+    path = QPainterPath()
+    if shape == "circle":
+        path.addEllipse(rect)
+    else:
+        path.addRoundedRect(rect, radius * ratio, radius * ratio)
+    return path
 
 
 class LayoutPreview(QObject):
@@ -26,7 +39,7 @@ class LayoutPreview(QObject):
         self._maps = {}       # block index -> rendered QImage
         self._keys = {}       # block index -> key of the render in `_maps` (or of the job running)
         self._jobs = {}       # block index -> running job
-        self._overlays = {}   # (preset, colour, transparent, size) -> QImage
+        self._images = {}     # cache of the scaled overlay and paper images
         self._last = None
 
     # ---- public --------------------------------------------------------------------------------------------------
@@ -92,55 +105,73 @@ class LayoutPreview(QObject):
         job.deleteLater()
 
     # ---- painting --------------------------------------------------------------------------------------------------
-    def _overlay(self, options, size):
-        key = (options.preset, options.color, options.border, options.transparent_background, size.width(), size.height())
-        if key not in self._overlays:
-            reader = QImageReader(presets.background_path(options.preset, options.color,
-                                                          options.transparent_background, options.border))
+    def _scaled(self, path, size):
+        key = (path, size.width(), size.height())
+        if key not in self._images:
+            reader = QImageReader(path)
             reader.setScaledSize(size)
-            self._overlays[key] = reader.read()
-        return self._overlays[key]
+            self._images[key] = reader.read()
+        return self._images[key]
+
+    def _shadow_layer(self, size, specs, ratio):
+        """The soft shadows, blurred by drawing them small and scaling them up."""
+        layer = QImage(size, QImage.Format.Format_ARGB32_Premultiplied)
+        layer.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(layer)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        for spec in specs:
+            factor = max(1, min(14, int(spec["blur"] * ratio * 0.45)))
+            small = QImage(max(1, size.width() // factor), max(1, size.height() // factor),
+                           QImage.Format.Format_ARGB32_Premultiplied)
+            small.fill(Qt.GlobalColor.transparent)
+            sp = QPainter(small)
+            sp.setRenderHint(QPainter.RenderHint.Antialiasing)
+            sp.scale(1.0 / factor, 1.0 / factor)
+            color = QColor(*spec["color"])
+            color.setAlphaF(spec["opacity"])
+            window = (spec["x"], spec["y"], spec["w"], spec["h"], spec["shape"], spec["radius"])
+            sp.fillPath(_block_path(window, ratio), color)
+            sp.end()
+            painter.drawImage(QRectF(0, 0, size.width(), size.height()), small)
+        painter.end()
+        return layer
 
     def _compose(self, options, size, ratio, width, height, frames):
         pix = QPixmap(size)
+        pix.fill(QColor(255, 255, 255))
+        painter = QPainter(pix)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+
         if options.transparent_background:   # checkerboard: shows what stays transparent
-            pix.fill(QColor(255, 255, 255))
-            painter = QPainter(pix)
             cell = 8
             for cy in range(0, size.height(), cell):
                 for cx in range(0, size.width(), cell):
                     if (cx // cell + cy // cell) % 2:
                         painter.fillRect(cx, cy, cell, cell, QColor(225, 225, 225))
         else:
-            pix.fill(QColor(255, 255, 255))
-            painter = QPainter(pix)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            paper = self._scaled(presets.paper_path(options.color, presets.PRESETS[options.preset]["landscape"]), size)
+            if paper is not None and not paper.isNull():
+                painter.drawImage(0, 0, paper)
+
+        if options.shadow:
+            specs = builder.shadow_specs(options.preset, options.color, width, height, options.border,
+                                         options.light_angle)
+            painter.drawImage(0, 0, self._shadow_layer(size, specs, ratio))
 
         windows = builder.windows_mm(options.preset, width, height, options.border)
         for i, (x, y, w, h) in enumerate(frames):
+            painter.save()
+            painter.setClipPath(_block_path(windows[i], ratio))
             target = QRectF(x * ratio, y * ratio, w * ratio, h * ratio)
             image = self._maps.get(i)
-            if options.transparent_background:   # the map is clipped to the block window
-                wx, wy, ww, wh, shape, radius = windows[i]
-                path = QPainterPath()
-                rect = QRectF(wx * ratio, wy * ratio, ww * ratio, wh * ratio)
-                if shape == "circle":
-                    path.addEllipse(rect)
-                else:
-                    path.addRoundedRect(rect, radius * ratio, radius * ratio)
-                painter.save()
-                painter.setClipPath(path)
             if image is not None and not image.isNull():
                 painter.drawImage(target, image)
-            elif not options.transparent_background:
-                painter.fillRect(target, MAP_BG)
             else:
-                painter.fillRect(QRectF(wx * ratio, wy * ratio, ww * ratio, wh * ratio), MAP_BG)
-            if options.transparent_background:
-                painter.restore()
+                painter.fillRect(target, MAP_BG)
+            painter.restore()
 
-        overlay = self._overlay(options, size)
+        overlay = self._scaled(presets.background_path(options.preset, options.color, options.border), size)
         if overlay is not None and not overlay.isNull():
             painter.drawImage(0, 0, overlay)
 

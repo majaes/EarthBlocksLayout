@@ -25,9 +25,10 @@ class BuilderTest(unittest.TestCase):
         for key, _label in presets.PRESET_LABELS:
             for color, _ in presets.COLORS:
                 for border, _ in presets.BORDERS:
-                    for transparent in (False, True):
-                        self.assertTrue(os.path.isfile(presets.background_path(key, color, transparent, border)),
-                                        (key, color, border, transparent))
+                    self.assertTrue(os.path.isfile(presets.background_path(key, color, border)), (key, color, border))
+        for color, _ in presets.COLORS:
+            for landscape in (True, False):
+                self.assertTrue(os.path.isfile(presets.paper_path(color, landscape)), (color, landscape))
 
     def test_labels_cover_every_preset(self):
         self.assertEqual(sorted(k for k, _ in presets.PRESET_LABELS), sorted(presets.PRESETS))
@@ -56,7 +57,7 @@ class BuilderTest(unittest.TestCase):
             pics = [i for i in layout.items() if isinstance(i, QgsLayoutItemPicture)]
             labels = [i for i in layout.items() if isinstance(i, QgsLayoutItemLabel)]
             self.assertEqual(len(maps), len(presets.PRESETS[key]["blocks"]), key)
-            self.assertEqual(len(pics), 1)
+            self.assertEqual(len(pics), 2)          # paper and overlay
             self.assertEqual(len(labels), 3)
             self.assertIs(project.layoutManager().layoutByName("T"), layout)
 
@@ -69,9 +70,12 @@ class BuilderTest(unittest.TestCase):
         maps = [i for i in layout.items() if isinstance(i, QgsLayoutItemMap)]
         shapes = [i for i in layout.items() if isinstance(i, QgsLayoutItemShape)]
         pic = [i for i in layout.items() if isinstance(i, QgsLayoutItemPicture)][0]
-        self.assertEqual(len(shapes), 4)
+        windows = [s for s in shapes if s.id().endswith("window")]
+        self.assertEqual(len(windows), 4)
         self.assertTrue(all(m.itemClippingSettings().enabled() for m in maps))
-        self.assertTrue(pic.picturePath().endswith("_translucent_nobg.webp"))
+        self.assertTrue(pic.picturePath().endswith("_translucent.webp"))
+        pics = [i for i in layout.items() if isinstance(i, QgsLayoutItemPicture)]
+        self.assertEqual(len(pics), 1)                       # no paper when the background is removed
 
     def test_border_types_change_the_window(self):
         solid = builder.windows_mm("2_blocs", 420, 236.25, "solid")[0]
@@ -80,8 +84,22 @@ class BuilderTest(unittest.TestCase):
         project = QgsProject()
         layout = builder.build_layout(builder.BuildOptions(
             preset="cercle_2", border="solid", name="B"), project)
-        pic = [i for i in layout.items() if isinstance(i, QgsLayoutItemPicture)][0]
+        pic = [i for i in layout.items() if isinstance(i, QgsLayoutItemPicture) and i.id() != "Paper"][0]
         self.assertTrue(pic.picturePath().endswith("_solid.webp"))
+
+    def test_shadows_follow_the_light(self):
+        project = QgsProject()
+        for angle, sign in ((315, (1, 1)), (45, (-1, 1)), (135, (-1, -1)), (225, (1, -1))):
+            specs = builder.shadow_specs("1_bloc", "beige", 420, 236.25, "solid", angle)
+            base = builder.outlines_mm("1_bloc", 420, 236.25, "solid")[0]
+            main = specs[0]
+            self.assertGreater((main["x"] + main["w"] / 2 - (base[0] + base[2] / 2)) * sign[0], 0, angle)
+            self.assertGreater((main["y"] + main["h"] / 2 - (base[1] + base[3] / 2)) * sign[1], 0, angle)
+        with_shadow = builder.build_layout(builder.BuildOptions(name="S1"), project)
+        without = builder.build_layout(builder.BuildOptions(name="S2", shadow=False), project)
+        count = lambda lay: len([i for i in lay.items() if isinstance(i, QgsLayoutItemShape) and i.id().startswith("Shadow")])  # noqa: E731
+        self.assertGreater(count(with_shadow), 0)
+        self.assertEqual(count(without), 0)
 
     def test_layouts_made_by_the_plugin_are_recognised(self):
         project = QgsProject()

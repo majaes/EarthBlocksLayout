@@ -11,7 +11,7 @@ from qgis.gui import QgsCollapsibleGroupBox, QgsDoubleSpinBox
 from qgis.PyQt.QtCore import Qt, QTimer, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QIcon, QImageReader, QPainter, QPixmap
 from qgis.PyQt.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QApplication, QDial, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPushButton, QRadioButton, QScrollArea, QTabWidget, QTextBrowser,
     QTextEdit, QToolButton, QVBoxLayout, QWidget,
 )
@@ -108,6 +108,9 @@ class BlockLayers(QWidget):
 
 
 class EarthBlocksPanel(QWidget):
+    LIGHT_DEFAULT_DIAL = 135      # dial position of the default light, from the top left (315 degrees)
+    COMPASS = ["top", "top right", "right", "bottom right", "bottom", "bottom left", "left", "top left"]
+
     def __init__(self, iface, parent=None):
         super().__init__(parent)
         self.iface = iface
@@ -230,6 +233,29 @@ class EarthBlocksPanel(QWidget):
         self._t(self.chk_nobg.setToolTip, "The page and the paper are transparent: only the block(s) remain, ready to be exported with a transparent background.")
         v.addWidget(self.chk_nobg)
 
+        # light: cast shadow and the direction the light comes from (circular dial)
+        light_row = QHBoxLayout()
+        light_col = QVBoxLayout()
+        self.chk_shadow = QCheckBox()
+        self.chk_shadow.setChecked(True)
+        self._t(self.chk_shadow.setText, "Cast a shadow")
+        self.lbl_light = QLabel()
+        self.lbl_light.setWordWrap(True)
+        light_col.addWidget(self.chk_shadow)
+        light_col.addWidget(self.lbl_light)
+        light_col.addStretch(1)
+        self.dial = QDial()
+        self.dial.setRange(0, 359)
+        self.dial.setWrapping(True)
+        self.dial.setNotchesVisible(True)
+        self.dial.setNotchTarget(45.0)
+        self.dial.setFixedSize(72, 72)
+        self.dial.setValue(self.LIGHT_DEFAULT_DIAL)
+        self._t(self.dial.setToolTip, "Direction of the light: the shadow falls on the opposite side")
+        light_row.addLayout(light_col, 1)
+        light_row.addWidget(self.dial)
+        v.addLayout(light_row)
+
         self.grp_texts = QgsCollapsibleGroupBox()
         self._t(self.grp_texts.setTitle, "Texts")
         form = QFormLayout(self.grp_texts)
@@ -347,6 +373,10 @@ class EarthBlocksPanel(QWidget):
         self.border_combo.currentIndexChanged.connect(self._schedule_preview)
         self.color_combo.currentIndexChanged.connect(self._schedule_preview)
         self.chk_nobg.toggled.connect(self._schedule_preview)
+        self.chk_shadow.toggled.connect(self._schedule_preview)
+        self.chk_shadow.toggled.connect(self.dial.setEnabled)
+        self.dial.valueChanged.connect(self._on_light_changed)
+        self.dial.valueChanged.connect(self._schedule_preview)
         self.chk_fill.toggled.connect(self._schedule_preview)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.textChanged.connect(self._schedule_preview)
@@ -374,6 +404,7 @@ class EarthBlocksPanel(QWidget):
             w.retranslate()
             self.block_tabs.setTabText(i, tr("Block %d") % (i + 1))
         self.setWindowTitle(tr("Create an Earth Blocks layout"))
+        self._on_light_changed()
 
     def retranslate(self):
         for setter, text in self._tr_items:
@@ -385,6 +416,15 @@ class EarthBlocksPanel(QWidget):
             b.blockSignals(False)
 
     # ---- preview and block tabs ----------------------------------------
+    def light_angle(self):
+        """Direction the light comes from, degrees clockwise from the top (the dial is 0 at the bottom)."""
+        return (self.dial.value() + 180) % 360
+
+    def _on_light_changed(self, *_):
+        angle = self.light_angle()
+        name = self.COMPASS[int(round(angle / 45.0)) % 8]
+        self.lbl_light.setText(tr("Light from the %s") % tr(name))
+
     def _schedule_preview(self, *_):
         self._preview_timer.start(350)   # debounced: typing, panning the canvas...
 
@@ -418,6 +458,8 @@ class EarthBlocksPanel(QWidget):
             transparent_background=self.chk_nobg.isChecked(),
             fill_frames=self.chk_fill.isChecked(),
             border=self.border_combo.currentData(),
+            shadow=self.chk_shadow.isChecked(),
+            light_angle=self.light_angle(),
         )
 
     def _on_preset_changed(self, *_):
@@ -491,6 +533,8 @@ class EarthBlocksPanel(QWidget):
         self.chk_nobg.setChecked(False)
         self.chk_fill.setChecked(True)
         self.border_combo.setCurrentIndex(0)
+        self.chk_shadow.setChecked(True)
+        self.dial.setValue(self.LIGHT_DEFAULT_DIAL)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.clear()
         self.name_edit.setText("EarthBlocks")

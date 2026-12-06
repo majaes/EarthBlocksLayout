@@ -5,7 +5,7 @@ sur une feuille de papier texturée, en un clic, avec un aperçu en direct du mo
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![Licence : GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.5.0-orange)
+![Version](https://img.shields.io/badge/version-0.6.0-orange)
 ![Langues : EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[English version](README.md)*
@@ -51,6 +51,7 @@ Le modèle **portrait** (3 blocs) :
 - **Panneau ancré** à droite de la fenêtre QGIS, ouvert depuis le bouton de la barre d'outils ou depuis
   *Extensions ▸ Earth Blocks Layout*. Il s'ouvre aussi une fois juste après l'installation.
 - **Deux types de bordure**, à choisir d'abord : un bord de verre **translucide** ou un cadre **solide**, sur chaque forme.
+- **Lumière et ombre** : ombres portées douces sur chaque forme, avec un **bouton circulaire** pour la direction de la lumière.
 - **18 modèles** : blocs carrés (1, 2, 3, 3 portrait, 4), rectangles horizontaux ou verticaux (1, 2, 4), rectangles mixtes
   avec carrés ou cercles, et cercles (1, 2, 3), en **beige**, **bleu**, **ardoise**, **sauge** ou **perle**.
 - **Aperçu en direct** de la future mise en page : vos cartes avec les couches choisies, le modèle, la couleur et les textes.

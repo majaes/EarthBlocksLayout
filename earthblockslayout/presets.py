@@ -167,10 +167,14 @@ COLORS = [("beige", "Beige"), ("bleu", "Blue"), ("ardoise", "Slate"), ("sauge", 
 BACKGROUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backgrounds")
 
 
-def background_path(preset, color, transparent=False, border="translucent"):
-    """Overlay image of a preset, colour and border type; `transparent` selects the variant that holds only the
-    blocks (no paper, no shadow)."""
-    return os.path.join(BACKGROUND_DIR, "bg_%s_%s_%s%s.webp" % (preset, color, border, "_nobg" if transparent else ""))
+def background_path(preset, color, border="translucent"):
+    """Overlay image holding only the blocks, for a preset, a colour and a border type."""
+    return os.path.join(BACKGROUND_DIR, "bg_%s_%s_%s.webp" % (preset, color, border))
+
+
+def paper_path(color, landscape=True):
+    """Paper of a colour theme (no blocks, no shadow)."""
+    return os.path.join(BACKGROUND_DIR, "paper_%s_%s.webp" % (color, "landscape" if landscape else "portrait"))
 
 
 def block_shapes(preset):

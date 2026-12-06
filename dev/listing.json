@@ -15,6 +15,10 @@
           "text": "a translucent glass edge or a solid frame, on every shape; choose the border first, then the preset."
         },
         {
+          "title": "Light and shadow",
+          "text": "soft cast shadows on every shape; a circular dial sets the direction of the light."
+        },
+        {
           "title": "18 presets",
           "text": "square, rectangular (horizontal or vertical), circular and mixed blocks, from 1 to 4 blocks."
         },
@@ -66,6 +70,10 @@
         {
           "title": "Deux types de bordure",
           "text": "un bord de verre translucide ou un cadre solide, sur chaque forme ; choisissez d'abord la bordure, puis le modèle."
+        },
+        {
+          "title": "Lumière et ombre",
+          "text": "ombres portées douces sur chaque forme ; un bouton circulaire règle la direction de la lumière."
         },
         {
           "title": "18 modèles",
@@ -180,6 +188,10 @@
       {
         "q": "What is the difference between the translucent and the solid border?",
         "a": "The translucent border is a thick glass edge through which the map shows; the solid border is an opaque frame around the map. Pick the border type first, then the preset: every shape exists in both."
+      },
+      {
+        "q": "How do I change the direction of the shadow?",
+        "a": "Turn the circular dial under \"Cast a shadow\": it sets where the light comes from, and the shadow falls on the opposite side. Untick the box to remove the shadow."
       }
     ],
     "fr": [
@@ -250,6 +262,10 @@
       {
         "q": "Quelle différence entre la bordure translucide et la bordure solide ?",
         "a": "La bordure translucide est un bord de verre épais à travers lequel la carte apparaît ; la bordure solide est un cadre opaque autour de la carte. Choisissez d'abord le type de bordure, puis le modèle : chaque forme existe dans les deux."
+      },
+      {
+        "q": "Comment changer la direction de l'ombre ?",
+        "a": "Tournez le bouton circulaire sous « Projeter une ombre » : il règle d'où vient la lumière, et l'ombre tombe du côté opposé. Décochez la case pour supprimer l'ombre."
       }
     ]
   },
@@ -266,6 +282,10 @@
     ]
   },
   "releases": {
+    "0.6.0": {
+      "en": "Cast shadows with a light dial; new glass look.",
+      "fr": "Ombres portées avec bouton de lumière ; nouveau verre."
+    },
     "0.5.0": {
       "en": "Translucent and solid borders for every preset.",
       "fr": "Bordures translucide et solide pour chaque modèle."
