@@ -5,6 +5,15 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-06
+
+### Fixed
+- Every preset was tested with both border types, the five themes, with and without background, shadow and fill
+  (720 layouts built and 360 created through the panel, on QGIS 3.44 and 4.0.1, without error).
+- The 4-block preset leaves more room between its rows, so the thickness of the upper blocks no longer touches the
+  lower ones.
+- The message shown after creating a layout names the preset, the colour and the border type.
+
 ## [0.6.0] - 2026-12-06
 
 ### Added

@@ -151,7 +151,7 @@ FR = {
     "Extra margin around each map frame (mm)": "Marge supplémentaire autour de chaque cadre (mm)",
     # messages
     "A layout named \"%s\" already exists. Replace it?": "Une mise en page nommée « %s » existe déjà. La remplacer ?",
-    "Layout \"%s\" created (%s, %s): %.0f x %.0f mm": "Mise en page « %s » créée (%s, %s) : %.0f x %.0f mm",
+    "Layout \"%s\" created (%s, %s, %s): %.0f x %.0f mm": "Mise en page « %s » créée (%s, %s, %s) : %.0f x %.0f mm",
     "Could not create the layout": "Impossible de créer la mise en page",
     "Background image not found: %s": "Image de fond introuvable : %s",
     "This QGIS cannot read WebP images, which the overlay images need (Qt WebP plugin).":

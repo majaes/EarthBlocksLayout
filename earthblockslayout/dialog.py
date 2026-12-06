@@ -593,8 +593,11 @@ class EarthBlocksPanel(QWidget):
             QMessageBox.critical(self, "Earth Blocks Layout", "%s\n%s" % (tr("Could not create the layout"), exc))
             return
         width, height = presets.default_page_size(options.preset, options.width_mm)
-        message = tr("Layout \"%s\" created (%s, %s): %.0f x %.0f mm") % (
-            name, options.preset, options.color, width, height)
+        names = (dict(presets.PRESET_LABELS).get(options.preset, options.preset),
+                 dict(presets.COLORS).get(options.color, options.color),
+                 dict(presets.BORDERS).get(options.border, options.border))
+        message = tr("Layout \"%s\" created (%s, %s, %s): %.0f x %.0f mm") % (
+            (name,) + tuple(tr(n) for n in names) + (width, height))
         log.info(message)
         self.iface.messageBar().pushSuccess("Earth Blocks Layout", message)
         self.iface.openLayoutDesigner(layout)

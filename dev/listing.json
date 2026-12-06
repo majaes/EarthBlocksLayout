@@ -282,6 +282,10 @@
     ]
   },
   "releases": {
+    "0.6.1": {
+      "en": "All presets tested; roomier 4-block preset.",
+      "fr": "Tous les modèles testés ; modèle 4 blocs plus aéré."
+    },
     "0.6.0": {
       "en": "Cast shadows with a light dial; new glass look.",
       "fr": "Ombres portées avec bouton de lumière ; nouveau verre."
