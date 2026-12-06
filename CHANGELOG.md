@@ -5,6 +5,13 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-06
+
+### Fixed
+- The blocks now stand on the paper: the shadows start from the footprint of the base (the top face moved down by the
+  visible thickness) instead of the top face, and a close contact shadow runs all around the base, so the shapes no
+  longer look as if they float above the background.
+
 ## [0.6.1] - 2026-12-06
 
 ### Fixed

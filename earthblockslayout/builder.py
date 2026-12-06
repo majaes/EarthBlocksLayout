@@ -48,6 +48,8 @@ WINDOW_INSET = 0.0075        # solid frame: the map frame is a little larger tha
 SOLID_RADIUS = 0.020
 SOLID_RING = 0.0125          # width of the solid frame
 TRANSLUCENT_RADIUS = 0.016
+THICKNESS_TRANSLUCENT = 0.017    # visible thickness of the tile under its top face (as drawn in the overlays)
+THICKNESS_SOLID = 0.007
 
 
 class BuildOptions(object):
@@ -116,15 +118,20 @@ def shadow_direction(light_angle):
 
 def shadow_specs(preset, color, width, height, border, light_angle):
     """Soft shadows of the blocks as plain dicts: (x, y, w, h, shape, radius) in mm, blur in mm, colour, opacity.
-    A wide shadow, a tight one at the contact, and for the translucent glass a tinted glow."""
+
+    The blocks stand on the paper: the shadows start from the footprint of the base (the top face moved down by the
+    visible thickness), not from the top face. From the bottom up: the long cast shadow, a tinted glow for the
+    translucent glass, a close ambient shadow all around the base and a tight one at the contact."""
     dx, dy = shadow_direction(light_angle)
     shadow_color, strength = SHADOWS.get(color, SHADOWS["beige"])
+    drop = (THICKNESS_TRANSLUCENT if border == "translucent" else THICKNESS_SOLID) * width
     specs = []
     for (x, y, w, h, shape, radius) in outlines_mm(preset, width, height, border):
-        layers = [(0.039, 0.004, 0.034, shadow_color, strength),
-                  (0.012, 0.0, 0.009, shadow_color, 0.34)]
+        y += drop                                                  # footprint of the base on the paper
+        layers = [(0.030, 0.004, 0.030, shadow_color, strength)]
         if border == "translucent":
-            layers.insert(1, (0.026, 0.0, 0.016, GLOW.get(color, GLOW["beige"]), 0.40))
+            layers.append((0.018, 0.0, 0.014, GLOW.get(color, GLOW["beige"]), 0.38))
+        layers += [(0.0, 0.003, 0.007, shadow_color, 0.55), (0.006, 0.0, 0.004, shadow_color, 0.40)]
         for distance, grow, blur, rgb, opacity in layers:
             g = grow * width
             specs.append(dict(x=x + dx * distance * width - g, y=y + dy * distance * width - g, w=w + 2 * g, h=h + 2 * g,

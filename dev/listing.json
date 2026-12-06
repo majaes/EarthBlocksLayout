@@ -282,6 +282,10 @@
     ]
   },
   "releases": {
+    "0.6.2": {
+      "en": "Blocks stand on the paper: shadows start from the base.",
+      "fr": "Les blocs sont posés sur le papier : les ombres partent de la base."
+    },
     "0.6.1": {
       "en": "All presets tested; roomier 4-block preset.",
       "fr": "Tous les modèles testés ; modèle 4 blocs plus aéré."
