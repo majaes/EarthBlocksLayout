@@ -7,6 +7,14 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [0.6.2] - 2026-12-06
 
+### Changed
+- The translucent border is redrawn as a block of clear glass: the map shows through the whole face, frosted lit
+  edges, a bright glossy rim with an inner reflection, thick translucent amber edge made of stacked layers,
+  luminous right side and glints at the corners. The map background of the glass blocks is transparent, so the paper
+  and the shadows show through.
+- Shadows are soft and diffuse: a very wide faint one, a wider mid one, tight ones at the base, and for the glass a
+  warm glow of light on the paper next to the block.
+
 ### Fixed
 - The blocks now stand on the paper: the shadows start from the footprint of the base (the top face moved down by the
   visible thickness) instead of the top face, and a close contact shadow runs all around the base, so the shapes no

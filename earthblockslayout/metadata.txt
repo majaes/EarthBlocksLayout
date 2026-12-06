@@ -18,7 +18,7 @@ experimental=True
 deprecated=False
 hasProcessingProvider=no
 changelog=0.6.2
-    * Blocks now stand on the paper: shadows start from the base, with a close contact shadow all around.
+    * Clearer glass look, soft diffuse shadows that start from the base: the blocks stand on the paper.
     0.6.1
     * Every preset tested; more room between the rows of the 4-block preset; clearer creation message.
     0.6.0

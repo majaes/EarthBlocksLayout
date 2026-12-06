@@ -37,8 +37,8 @@ SHADOWS = {
     "sauge": ((40, 62, 44), 0.42), "perle": ((60, 72, 110), 0.34),
 }
 GLOW = {
-    "beige": (225, 150, 60), "bleu": (70, 135, 205), "ardoise": (80, 105, 150),
-    "sauge": (120, 175, 130), "perle": (160, 185, 225),
+    "beige": (245, 165, 65), "bleu": (95, 160, 235), "ardoise": (105, 135, 185),
+    "sauge": (150, 205, 150), "perle": (185, 205, 240),
 }
 
 DEFAULT_LIGHT = 315          # the light comes from the top left: the shadow falls to the bottom right
@@ -128,14 +128,17 @@ def shadow_specs(preset, color, width, height, border, light_angle):
     specs = []
     for (x, y, w, h, shape, radius) in outlines_mm(preset, width, height, border):
         y += drop                                                  # footprint of the base on the paper
-        layers = [(0.030, 0.004, 0.030, shadow_color, strength)]
-        if border == "translucent":
-            layers.append((0.018, 0.0, 0.014, GLOW.get(color, GLOW["beige"]), 0.38))
-        layers += [(0.0, 0.003, 0.007, shadow_color, 0.55), (0.006, 0.0, 0.004, shadow_color, 0.40)]
-        for distance, grow, blur, rgb, opacity in layers:
+        # diffuse shadows: a very wide and faint one, a wider mid one, then the tight ones at the base
+        layers = [(0.052, 0.018, 0.090, shadow_color, strength * 0.55, "normal"),
+                  (0.032, 0.008, 0.046, shadow_color, strength * 0.75, "normal")]
+        if border == "translucent":    # light that goes through the glass lights the paper next to the block
+            layers.append((0.020, 0.008, 0.034, GLOW.get(color, GLOW["beige"]), 0.55, "glow"))
+        layers += [(0.0, 0.003, 0.010, shadow_color, 0.42, "normal"), (0.005, 0.0, 0.005, shadow_color, 0.30, "normal")]
+        for distance, grow, blur, rgb, opacity, blend in layers:
             g = grow * width
             specs.append(dict(x=x + dx * distance * width - g, y=y + dy * distance * width - g, w=w + 2 * g, h=h + 2 * g,
-                              shape=shape, radius=radius + g, blur=blur * width, color=rgb, opacity=opacity))
+                              shape=shape, radius=radius + g, blur=blur * width, color=rgb, opacity=opacity,
+                              blend=blend))
     return specs
 
 
@@ -260,7 +263,7 @@ def _add_shadow(layout, spec, index):
     effect.setBlurUnit(Qgis.RenderUnit.Millimeters)
     symbol.symbolLayer(0).setPaintEffect(effect)
     rect = (spec["x"], spec["y"], spec["w"], spec["h"], spec["shape"], spec["radius"])
-    return _add_shape(layout, rect, symbol, "Shadow %d" % (index + 1))
+    return _add_shape(layout, rect, symbol, ("Glow %d" if spec.get("blend") == "glow" else "Shadow %d") % (index + 1))
 
 
 def build_layout(options, project=None, register=True):
@@ -325,7 +328,7 @@ def build_layout(options, project=None, register=True):
         item.attemptSetSceneRect(QRectF(x, y, w, h))
         item.setFrameEnabled(False)
         item.setBackgroundColor(QColor(235, 235, 235))
-        item.setBackgroundEnabled(not transparent)
+        item.setBackgroundEnabled(not transparent and options.border == "solid")   # glass: see the paper through it
         layout.addLayoutItem(item)
         if extent is not None and not extent.isEmpty():
             item.zoomToExtent(frame_extent(extent, w, h, options.fill_frames))

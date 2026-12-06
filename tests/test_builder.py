@@ -96,7 +96,7 @@ class BuilderTest(unittest.TestCase):
             foot_y = base[1] + builder.THICKNESS_SOLID * 420            # base footprint, lower than the top face
             self.assertGreater((main["x"] + main["w"] / 2 - (base[0] + base[2] / 2)) * sign[0], 0, angle)
             self.assertGreater((main["y"] + main["h"] / 2 - (foot_y + base[3] / 2)) * sign[1], 0, angle)
-        ambient = [s for s in builder.shadow_specs("1_bloc", "beige", 420, 236.25, "solid", 315) if s["blur"] < 3.5][0]
+        ambient = [s for s in builder.shadow_specs("1_bloc", "beige", 420, 236.25, "solid", 315) if 3.5 < s["blur"] < 5.0][0]
         self.assertGreater(ambient["w"], builder.outlines_mm("1_bloc", 420, 236.25, "solid")[0][2])   # all around the base
         with_shadow = builder.build_layout(builder.BuildOptions(name="S1"), project)
         without = builder.build_layout(builder.BuildOptions(name="S2", shadow=False), project)

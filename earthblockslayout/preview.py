@@ -120,7 +120,7 @@ class LayoutPreview(QObject):
         painter = QPainter(layer)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         for spec in specs:
-            factor = max(1, min(14, int(spec["blur"] * ratio * 0.45)))
+            factor = max(1, min(26, int(spec["blur"] * ratio * 0.45)))
             small = QImage(max(1, size.width() // factor), max(1, size.height() // factor),
                            QImage.Format.Format_ARGB32_Premultiplied)
             small.fill(Qt.GlobalColor.transparent)
@@ -167,7 +167,7 @@ class LayoutPreview(QObject):
             image = self._maps.get(i)
             if image is not None and not image.isNull():
                 painter.drawImage(target, image)
-            else:
+            elif options.border == "solid" and not options.transparent_background:
                 painter.fillRect(target, MAP_BG)
             painter.restore()
 
