@@ -204,6 +204,12 @@ class EarthBlocksPanel(QWidget):
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v.addWidget(self.preview)
 
+        self._label("Border type", v)
+        self.border_combo = QComboBox()
+        for key, _label in presets.BORDERS:
+            self.border_combo.addItem("", key)
+        v.addWidget(self.border_combo)
+
         self._label("Preset", v)
         self.preset_combo = QComboBox()
         for key, _label in presets.PRESET_LABELS:
@@ -338,6 +344,7 @@ class EarthBlocksPanel(QWidget):
         self.btn_reset.clicked.connect(self.reset)
         self.btn_close.clicked.connect(lambda: self.dock.hide() if self.dock is not None else self.close())
         self.preset_combo.currentIndexChanged.connect(self._on_preset_changed)
+        self.border_combo.currentIndexChanged.connect(self._schedule_preview)
         self.color_combo.currentIndexChanged.connect(self._schedule_preview)
         self.chk_nobg.toggled.connect(self._schedule_preview)
         self.chk_fill.toggled.connect(self._schedule_preview)
@@ -349,6 +356,8 @@ class EarthBlocksPanel(QWidget):
 
     def _apply_static_texts(self):
         """Texts that are not plain setter calls (combo items, placeholders, tab titles, About page)."""
+        for i, (_key, label) in enumerate(presets.BORDERS):
+            self.border_combo.setItemText(i, tr(label))
         for i, (_key, label) in enumerate(presets.PRESET_LABELS):
             self.preset_combo.setItemText(i, tr(label))
         for i, (_key, label) in enumerate(presets.COLORS):
@@ -408,6 +417,7 @@ class EarthBlocksPanel(QWidget):
             layers_per_block=[w.selected_layers() for w in self.block_widgets],
             transparent_background=self.chk_nobg.isChecked(),
             fill_frames=self.chk_fill.isChecked(),
+            border=self.border_combo.currentData(),
         )
 
     def _on_preset_changed(self, *_):
@@ -480,6 +490,7 @@ class EarthBlocksPanel(QWidget):
         self.color_combo.setCurrentIndex(0)
         self.chk_nobg.setChecked(False)
         self.chk_fill.setChecked(True)
+        self.border_combo.setCurrentIndex(0)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.clear()
         self.name_edit.setText("EarthBlocks")

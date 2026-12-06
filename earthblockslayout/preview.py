@@ -93,10 +93,10 @@ class LayoutPreview(QObject):
 
     # ---- painting --------------------------------------------------------------------------------------------------
     def _overlay(self, options, size):
-        key = (options.preset, options.color, options.transparent_background, size.width(), size.height())
+        key = (options.preset, options.color, options.border, options.transparent_background, size.width(), size.height())
         if key not in self._overlays:
             reader = QImageReader(presets.background_path(options.preset, options.color,
-                                                          options.transparent_background))
+                                                          options.transparent_background, options.border))
             reader.setScaledSize(size)
             self._overlays[key] = reader.read()
         return self._overlays[key]
@@ -117,7 +117,7 @@ class LayoutPreview(QObject):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
 
-        windows = builder.windows_mm(options.preset, width, height)
+        windows = builder.windows_mm(options.preset, width, height, options.border)
         for i, (x, y, w, h) in enumerate(frames):
             target = QRectF(x * ratio, y * ratio, w * ratio, h * ratio)
             image = self._maps.get(i)

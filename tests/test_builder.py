@@ -24,9 +24,10 @@ class BuilderTest(unittest.TestCase):
     def test_every_background_exists(self):
         for key, _label in presets.PRESET_LABELS:
             for color, _ in presets.COLORS:
-                for transparent in (False, True):
-                    self.assertTrue(os.path.isfile(presets.background_path(key, color, transparent)),
-                                    (key, color, transparent))
+                for border, _ in presets.BORDERS:
+                    for transparent in (False, True):
+                        self.assertTrue(os.path.isfile(presets.background_path(key, color, transparent, border)),
+                                        (key, color, border, transparent))
 
     def test_labels_cover_every_preset(self):
         self.assertEqual(sorted(k for k, _ in presets.PRESET_LABELS), sorted(presets.PRESETS))
@@ -70,7 +71,17 @@ class BuilderTest(unittest.TestCase):
         pic = [i for i in layout.items() if isinstance(i, QgsLayoutItemPicture)][0]
         self.assertEqual(len(shapes), 4)
         self.assertTrue(all(m.itemClippingSettings().enabled() for m in maps))
-        self.assertTrue(pic.picturePath().endswith("_nobg.webp"))
+        self.assertTrue(pic.picturePath().endswith("_translucent_nobg.webp"))
+
+    def test_border_types_change_the_window(self):
+        solid = builder.windows_mm("2_blocs", 420, 236.25, "solid")[0]
+        translucent = builder.windows_mm("2_blocs", 420, 236.25, "translucent")[0]
+        self.assertGreater(translucent[2], solid[2])          # no ring: the window is the whole frame
+        project = QgsProject()
+        layout = builder.build_layout(builder.BuildOptions(
+            preset="cercle_2", border="solid", name="B"), project)
+        pic = [i for i in layout.items() if isinstance(i, QgsLayoutItemPicture)][0]
+        self.assertTrue(pic.picturePath().endswith("_solid.webp"))
 
     def test_layouts_made_by_the_plugin_are_recognised(self):
         project = QgsProject()

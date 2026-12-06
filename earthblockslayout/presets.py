@@ -159,14 +159,18 @@ PRESET_LABELS = [
     ("cercle_3", "3 circles"),
 ]
 
+# Border types, chosen before the preset: a thick translucent glass edge, or a solid frame
+BORDERS = [("translucent", "Translucent border"), ("solid", "Solid border")]
+
 COLORS = [("beige", "Beige"), ("bleu", "Blue"), ("ardoise", "Slate"), ("sauge", "Sage"), ("perle", "Pearl")]
 
 BACKGROUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backgrounds")
 
 
-def background_path(preset, color, transparent=False):
-    """Overlay image; `transparent` selects the variant that holds only the blocks (no paper, no shadow)."""
-    return os.path.join(BACKGROUND_DIR, "bg_%s_%s%s.webp" % (preset, color, "_nobg" if transparent else ""))
+def background_path(preset, color, transparent=False, border="translucent"):
+    """Overlay image of a preset, colour and border type; `transparent` selects the variant that holds only the
+    blocks (no paper, no shadow)."""
+    return os.path.join(BACKGROUND_DIR, "bg_%s_%s_%s%s.webp" % (preset, color, border, "_nobg" if transparent else ""))
 
 
 def block_shapes(preset):

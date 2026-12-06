@@ -11,6 +11,10 @@
       "features_title": "Features",
       "features": [
         {
+          "title": "Two border types",
+          "text": "a translucent glass edge or a solid frame, on every shape; choose the border first, then the preset."
+        },
+        {
           "title": "18 presets",
           "text": "square, rectangular (horizontal or vertical), circular and mixed blocks, from 1 to 4 blocks."
         },
@@ -59,6 +63,10 @@
       ],
       "features_title": "Fonctionnalités",
       "features": [
+        {
+          "title": "Deux types de bordure",
+          "text": "un bord de verre translucide ou un cadre solide, sur chaque forme ; choisissez d'abord la bordure, puis le modèle."
+        },
         {
           "title": "18 modèles",
           "text": "blocs carrés, rectangulaires (horizontaux ou verticaux), circulaires et mixtes, de 1 à 4 blocs."
@@ -168,6 +176,10 @@
       {
         "q": "Why is my map cropped in the blocks?",
         "a": "By default each map fills its block, so the canvas extent is cropped to the block shape. Untick \"Fill each frame with the map\" in Advanced to keep the whole canvas extent."
+      },
+      {
+        "q": "What is the difference between the translucent and the solid border?",
+        "a": "The translucent border is a thick glass edge through which the map shows; the solid border is an opaque frame around the map. Pick the border type first, then the preset: every shape exists in both."
       }
     ],
     "fr": [
@@ -234,6 +246,10 @@
       {
         "q": "Pourquoi ma carte est-elle recadrée dans les blocs ?",
         "a": "Par défaut, chaque carte remplit son bloc : l'étendue du canevas est recadrée à la forme du bloc. Décochez « Remplir chaque cadre avec la carte » dans Avancé pour garder toute l'étendue du canevas."
+      },
+      {
+        "q": "Quelle différence entre la bordure translucide et la bordure solide ?",
+        "a": "La bordure translucide est un bord de verre épais à travers lequel la carte apparaît ; la bordure solide est un cadre opaque autour de la carte. Choisissez d'abord le type de bordure, puis le modèle : chaque forme existe dans les deux."
       }
     ]
   },
@@ -250,6 +266,10 @@
     ]
   },
   "releases": {
+    "0.5.0": {
+      "en": "Translucent and solid borders for every preset.",
+      "fr": "Bordures translucide et solide pour chaque modèle."
+    },
     "0.4.1": {
       "en": "Maps fill their frames in every preset.",
       "fr": "Les cartes remplissent leurs cadres dans tous les modèles."

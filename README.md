@@ -5,7 +5,7 @@ of paper, in one click, with a live preview of the chosen preset.
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![License: GPL v3+](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.4.1-orange)
+![Version](https://img.shields.io/badge/version-0.5.0-orange)
 ![Languages: EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[Version française](README.fr.md)*
@@ -22,6 +22,12 @@ Every map stays a normal layout map, so extent, scale and layers remain editable
 | 2 blocks, beige | 4 blocks, blue |
 |---|---|
 | ![2 blocks, beige](docs/images/layout_2_blocs_beige.png) | ![4 blocks, blue](docs/images/layout_4_blocs_bleu.png) |
+
+**The two border types**, available on every shape (translucent glass edge, solid frame):
+
+| Translucent border | Solid border |
+|---|---|
+| ![Translucent](docs/images/border_translucent.png) | ![Solid](docs/images/border_solid.png) |
 
 **Rectangular, mixed and circular presets**, here with the background removed (blocks only, shown on a blue
 background):
@@ -44,6 +50,7 @@ The **portrait** preset (3 blocks):
 
 - **Docked panel** on the right of the QGIS window, opened from the toolbar button or from *Plugins ▸ Earth Blocks
   Layout*. It also opens once right after installation.
+- **Two border types**, chosen first: a **translucent** glass edge or a **solid** frame, on every shape.
 - **18 presets**: square blocks (1, 2, 3, 3 portrait, 4), horizontal or vertical rectangles (1, 2, 4), rectangles mixed
   with squares or circles, and circles (1, 2, 3), in **beige**, **blue**, **slate**, **sage** or **pearl**.
 - **Live preview** of the future layout: your maps with the chosen layers, the preset, the colour and the texts.
@@ -90,7 +97,7 @@ the `ANB MNG` repository (`https://anbmng.com/plugins.xml`) to the plugin manage
 
 1. Open your project (DEM, hillshade, palette…) and frame the view in the main canvas.
 2. Open the panel: toolbar button, or *Plugins ▸ Earth Blocks Layout*.
-3. Choose the **preset** and the **colour theme**; type the title, subtitle and credits.
+3. Choose the **border type** (translucent or solid), then the **preset** and the **colour theme**; type the title, subtitle and credits.
 4. Optionally, in *Layers shown in each block*, pick the layers of each block (otherwise all visible layers are shown).
 5. Click **Create layout**: the layout opens in the Layout Designer.
 6. Select a block and adjust its extent, scale or layers in *Item Properties*; export as usual.

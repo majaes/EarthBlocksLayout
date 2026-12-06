@@ -43,7 +43,7 @@ class BuildOptions(object):
 
     def __init__(self, preset="2_blocs", color="beige", name="EarthBlocks", title="", subtitle="", credits="",
                  width_mm=None, margin_mm=0.0, extent=None, crs=None, layers_per_block=None,
-                 transparent_background=False, fill_frames=True):
+                 transparent_background=False, fill_frames=True, border="translucent"):
         self.preset = preset
         self.color = color
         self.name = name
@@ -57,6 +57,7 @@ class BuildOptions(object):
         self.layers_per_block = layers_per_block or []
         self.transparent_background = transparent_background
         self.fill_frames = fill_frames
+        self.border = border
 
 
 # ---- geometry shared by the layout and the panel preview ---------------------------------------------------------
@@ -70,14 +71,15 @@ def frames_mm(preset, width, height, margin=0.0):
     return result
 
 
-def windows_mm(preset, width, height):
-    """Transparent window of each block: (x, y, w, h, shape, corner radius) in mm."""
+def windows_mm(preset, width, height, border="solid"):
+    """Transparent window of each block: (x, y, w, h, shape, corner radius) in mm. A solid frame leaves a ring around
+    the window; a translucent border covers the whole frame, so its window is the frame itself."""
     result = []
-    inset = WINDOW_INSET * width
+    inset = WINDOW_INSET * width if border == "solid" else 0.0
     shapes = presets.block_shapes(preset)
     for shape, (x, y, w, h) in zip(shapes, frames_mm(preset, width, height)):
         x, y, w, h = x + inset, y + inset, w - 2 * inset, h - 2 * inset
-        radius = min(w, h) / 2 if shape == "circle" else WINDOW_RADIUS * width
+        radius = min(w, h) / 2 if shape == "circle" else (WINDOW_RADIUS if border == "solid" else 0.022) * width
         result.append((x, y, w, h, shape, radius))
     return result
 
@@ -192,7 +194,7 @@ def build_layout(options, project=None, register=True):
         raise ValueError("Unknown preset: %s" % options.preset)
     cfg = presets.PRESETS[options.preset]
     transparent = options.transparent_background
-    background = presets.background_path(options.preset, options.color, transparent)
+    background = presets.background_path(options.preset, options.color, transparent, options.border)
     if not os.path.isfile(background):
         raise FileNotFoundError(background)
 
@@ -205,6 +207,7 @@ def build_layout(options, project=None, register=True):
     layout.setCustomProperty(CREATED_KEY, True)
     layout.setCustomProperty("earthblockslayout/preset", options.preset)
     layout.setCustomProperty("earthblockslayout/color", options.color)
+    layout.setCustomProperty("earthblockslayout/border", options.border)
     if register:
         manager = project.layoutManager()
         for existing in list(manager.layouts()):
@@ -218,7 +221,7 @@ def build_layout(options, project=None, register=True):
 
     crs = options.crs or project.crs()
     extent = options.extent
-    windows = windows_mm(options.preset, width, height)
+    windows = windows_mm(options.preset, width, height, options.border)
 
     # 1) maps (underneath)
     for i, (x, y, w, h) in enumerate(frames_mm(options.preset, width, height, options.margin_mm)):

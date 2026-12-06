@@ -5,6 +5,12 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
+### Added
+- Two border types, **translucent** (thick glass edge) and **solid** (opaque frame), for every preset, colour and
+  with or without background. The border type is chosen first, then the preset.
+
 ## [0.4.1] - 2026-12-01
 
 ### Added

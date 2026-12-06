@@ -15,7 +15,7 @@ earthblockslayout/    the plugin (what gets installed)
   about.py            About tab content (HTML, EN/FR)
   i18n.py             English/French strings, EN/FR switch and listeners
   log.py              QGIS message log + panel Log tab
-  backgrounds/        overlay images (WebP with alpha, ~9 MB total)
+  backgrounds/        overlay images: bg_<preset>_<colour>_<translucent|solid>[_nobg].webp (WebP with alpha)
   metadata.txt        plugin metadata (QGIS plugin repository)
 tests/                headless tests (builder, presets)
 dev/build_zip.py      builds dist/earthblockslayout-<version>.zip
