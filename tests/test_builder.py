@@ -56,7 +56,9 @@ class BuilderTest(unittest.TestCase):
                                  len(presets.PRESETS[key]["blocks"]), key)
                 pics = {i.id(): i for i in items if isinstance(i, QgsLayoutItemPicture)}
                 self.assertEqual(len(pics), len(presets.overlay_layers(key, color)), (key, color))
-                self.assertEqual(len([i for i in items if isinstance(i, QgsLayoutItemLabel)]), 3)
+                blocks = len(presets.PRESETS[key]["blocks"])
+                self.assertEqual(len([i for i in items if isinstance(i, QgsLayoutItemLabel)]),
+                                 3 + (blocks if blocks > 1 else 0), key)   # a description label per block
                 self.assertIs(project.layoutManager().layoutByName("T"), layout)
                 for item_id, path, recolor in presets.overlay_layers(key, color):
                     picture_path = pics[item_id].picturePath()
@@ -100,6 +102,32 @@ class BuilderTest(unittest.TestCase):
         self.assertEqual(src.pixelColor(5, 5).alpha(), p.alpha())
         with self.assertRaises(ValueError):
             tint.recolor_image(src, "bleu")
+
+    def test_block_descriptions_position(self):
+        """Above each block; for the 4 block models on the left of the left column / on the right of the right one."""
+        for key in presets.PRESETS:
+            count = len(presets.PRESETS[key]["blocks"])
+            width, height = presets.default_page_size(key)
+            frames = builder.frames_mm(key, width, height)
+            specs = builder.label_specs(key, "white", width, height, "t", "s", "c", ["a", "b", "c", "d"][:count])
+            descriptions = [sp for sp in specs if sp.get("id", "").startswith("Description")]
+            self.assertEqual(len(descriptions), count if count > 1 else 0, key)
+            title_bottom = max(sp["y"] + sp["h"] for sp in specs[:2])
+            for (fx, fy, fw, fh), sp in zip(frames, descriptions):
+                if count == 4:
+                    self.assertEqual(sp["align"], "right" if fx + fw / 2 < width / 2 else "left", key)
+                    if sp["align"] == "right":
+                        self.assertLessEqual(sp["x"] + sp["w"], fx, key)
+                    else:
+                        self.assertGreaterEqual(sp["x"], fx + fw, key)
+                        self.assertLessEqual(sp["x"] + sp["w"], width, key)
+                    self.assertGreaterEqual(sp["x"], 0, key)
+                else:
+                    self.assertLessEqual(sp["y"] + sp["h"], fy, key)             # above the block
+                    self.assertAlmostEqual(sp["x"], fx)
+                    self.assertAlmostEqual(sp["w"], fw)
+            if count in (2, 3):                                                   # the title stays above them
+                self.assertLessEqual(title_bottom, min(sp["y"] for sp in descriptions) + 1e-6, key)
 
     def test_page_size(self):
         self.assertEqual(presets.default_page_size("shape_circle"), (420.0, 236.25))

@@ -236,6 +236,14 @@ class EarthBlocksPanel(QWidget):
             form.addRow(lbl, edit)
         v.addWidget(self.grp_texts)
 
+        self.grp_desc = QgsCollapsibleGroupBox()          # one description per block (models with several blocks)
+        self._t(self.grp_desc.setTitle, "Description of each block")
+        self._t(self.grp_desc.setToolTip, "Shown above each block. On the models with 4 blocks (2 x 2) it is shown "
+                "to the left of the blocks of the left column and to the right of those of the right column.")
+        self.desc_form = QFormLayout(self.grp_desc)
+        self.desc_edits, self.desc_labels = [], []
+        v.addWidget(self.grp_desc)
+
         self.grp_layers = QgsCollapsibleGroupBox()
         self._t(self.grp_layers.setTitle, "Layers shown in each block")
         gl = QVBoxLayout(self.grp_layers)
@@ -363,6 +371,9 @@ class EarthBlocksPanel(QWidget):
         for i, w in enumerate(self.block_widgets):
             w.retranslate()
             self.block_tabs.setTabText(i, tr("Block %d") % (i + 1))
+        for i, (label, edit) in enumerate(zip(self.desc_labels, self.desc_edits)):
+            label.setText(tr("Block %d") % (i + 1))
+            edit.setPlaceholderText(tr("Description"))
         self.setWindowTitle(tr("Create an Earth Blocks layout"))
 
     def retranslate(self):
@@ -405,6 +416,7 @@ class EarthBlocksPanel(QWidget):
             extent=canvas.extent(),
             crs=canvas.mapSettings().destinationCrs(),
             layers_per_block=[w.selected_layers() for w in self.block_widgets],
+            block_texts=[edit.text() for edit in self.desc_edits],
             fill_frames=self.chk_fill.isChecked(),
         )
 
@@ -432,8 +444,25 @@ class EarthBlocksPanel(QWidget):
                 layers.append(layer)
         return layers
 
+    def _rebuild_descriptions(self, count):
+        """One description field per block, only when the model has several blocks; texts are kept."""
+        previous = [edit.text() for edit in self.desc_edits]
+        while self.desc_form.rowCount():
+            self.desc_form.removeRow(0)
+        self.desc_edits, self.desc_labels = [], []
+        if count > 1:
+            for i in range(count):
+                label, edit = QLabel(tr("Block %d") % (i + 1)), QLineEdit(previous[i] if i < len(previous) else "")
+                edit.setPlaceholderText(tr("Description"))
+                edit.textChanged.connect(self._schedule_preview)
+                self.desc_form.addRow(label, edit)
+                self.desc_labels.append(label)
+                self.desc_edits.append(edit)
+        self.grp_desc.setVisible(count > 1)
+
     def _rebuild_block_tabs(self):
         count = len(presets.PRESETS[self.preset_combo.currentData()]["blocks"])
+        self._rebuild_descriptions(count)
         layers = self._project_layers()
         previous = self.block_widgets
         self.block_tabs.clear()
@@ -494,6 +523,7 @@ class EarthBlocksPanel(QWidget):
         self.width_spin.setValue(0)
         self.margin_spin.setValue(0)
         self.block_widgets = []
+        self.desc_edits = []
         self._rebuild_block_tabs()
 
     def _ask_existing(self, name):

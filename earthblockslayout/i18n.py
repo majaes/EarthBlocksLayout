@@ -116,6 +116,12 @@ FR = {
     # layers
     "Layers shown in each block": "Couches affichées dans chaque bloc",
     "Block %d": "Bloc %d",
+    "Description": "Description",
+    "Description of each block": "Description de chaque bloc",
+    "Shown above each block. On the models with 4 blocks (2 x 2) it is shown to the left of the blocks of the left "
+    "column and to the right of those of the right column.":
+        "Affichée au-dessus de chaque bloc. Sur les modèles à 4 blocs (2 x 2), elle est affichée à gauche des blocs de "
+        "la colonne de gauche et à droite de ceux de la colonne de droite.",
     "All visible layers of the project": "Toutes les couches visibles du projet",
     "Only these layers:": "Seulement ces couches :",
     # advanced

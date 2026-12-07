@@ -131,7 +131,8 @@ class LayoutPreview(QObject):
                 painter.drawImage(0, 0, overlay)
 
         for spec in builder.label_specs(options.preset, options.color, width, height,
-                                        options.title, options.subtitle, options.credits):
+                                        options.title, options.subtitle, options.credits,
+                                        options.block_texts, options.margin_mm):
             if not spec["text"]:
                 continue
             font = QFont()
@@ -140,9 +141,9 @@ class LayoutPreview(QObject):
             font.setPixelSize(max(4, int(round(spec["size"] * 25.4 / 72.0 * ratio))))
             painter.setFont(font)
             painter.setPen(spec["color"])
-            align = Qt.AlignmentFlag.AlignHCenter if spec["align"] == "center" else Qt.AlignmentFlag.AlignLeft
+            horizontal, vertical = builder.qt_alignment(spec)
             painter.drawText(QRectF(spec["x"] * ratio, spec["y"] * ratio, spec["w"] * ratio, spec["h"] * ratio),
-                             spec["text"], QTextOption(align | Qt.AlignmentFlag.AlignVCenter))
+                             spec["text"], QTextOption(horizontal | vertical))
         painter.end()
         self.pixmap = pix
         self.changed.emit()

@@ -6,6 +6,9 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 ## [Unreleased]
 
 ### Added
+- **Description of each block** for the models with several blocks: a text field per block in the panel, shown
+  above each block; on the 4 block (2 x 2) models, to the left of the blocks of the left column and to the right of
+  those of the right column. The title and subtitle stay above the first row of descriptions.
 - **Round and rectangular models**, each with its own finished image in white, beige and blue (corrected variants of
   the original models, same effects, glow, shadows and texture): 1 to 4 round blocks, 1 to 4 rectangular blocks
   (landscape) and 1 to 3 rectangular blocks (portrait). The square models are the original ones.
