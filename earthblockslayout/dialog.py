@@ -370,6 +370,7 @@ class EarthBlocksPanel(QWidget):
         self.btn_reset.clicked.connect(self.reset)
         self.btn_close.clicked.connect(lambda: self.dock.hide() if self.dock is not None else self.close())
         self.preset_combo.currentIndexChanged.connect(self._on_preset_changed)
+        self.border_combo.currentIndexChanged.connect(self._apply_border_constraints)
         self.border_combo.currentIndexChanged.connect(self._schedule_preview)
         self.color_combo.currentIndexChanged.connect(self._schedule_preview)
         self.chk_nobg.toggled.connect(self._schedule_preview)
@@ -420,6 +421,25 @@ class EarthBlocksPanel(QWidget):
         """Direction the light comes from, degrees clockwise from the top (the dial is 0 at the bottom)."""
         return (self.dial.value() + 180) % 360
 
+    def _apply_border_constraints(self, *_):
+        """The original border exists for the five square presets in beige and blue only, and its image carries its own
+        paper and shadow: other choices are greyed out and the shadow and background options are disabled."""
+        original = self.border_combo.currentData() == "original"
+        for combo, allowed in ((self.preset_combo, presets.ORIGINAL_PRESETS), (self.color_combo, presets.ORIGINAL_COLORS)):
+            model = combo.model()
+            for i in range(combo.count()):
+                item = model.item(i) if hasattr(model, "item") else None
+                if item is not None:
+                    item.setEnabled(not original or combo.itemData(i) in allowed)
+            if original and combo.currentData() not in allowed:
+                for i in range(combo.count()):
+                    if combo.itemData(i) in allowed:
+                        combo.setCurrentIndex(i)
+                        break
+        for widget in (self.chk_nobg, self.chk_shadow):
+            widget.setEnabled(not original)
+        self.dial.setEnabled(not original and self.chk_shadow.isChecked())
+
     def _on_light_changed(self, *_):
         angle = self.light_angle()
         name = self.COMPASS[int(round(angle / 45.0)) % 8]
@@ -455,7 +475,7 @@ class EarthBlocksPanel(QWidget):
             extent=canvas.extent(),
             crs=canvas.mapSettings().destinationCrs(),
             layers_per_block=[w.selected_layers() for w in self.block_widgets],
-            transparent_background=self.chk_nobg.isChecked(),
+            transparent_background=self.chk_nobg.isChecked() and self.border_combo.currentData() != "original",
             fill_frames=self.chk_fill.isChecked(),
             border=self.border_combo.currentData(),
             shadow=self.chk_shadow.isChecked(),

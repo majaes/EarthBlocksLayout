@@ -24,8 +24,10 @@ class BuilderTest(unittest.TestCase):
     def test_every_background_exists(self):
         for key, _label in presets.PRESET_LABELS:
             for color, _ in presets.COLORS:
-                for border, _ in presets.BORDERS:
+                for border in ("translucent", "solid"):
                     self.assertTrue(os.path.isfile(presets.background_path(key, color, border)), (key, color, border))
+                if presets.has_original(key, color):
+                    self.assertTrue(os.path.isfile(presets.original_path(key, color)), (key, color, "original"))
         for color, _ in presets.COLORS:
             for landscape in (True, False):
                 self.assertTrue(os.path.isfile(presets.paper_path(color, landscape)), (color, landscape))
@@ -126,6 +128,24 @@ class BuilderTest(unittest.TestCase):
         self.assertAlmostEqual(tall.width(), 3)
         self.assertAlmostEqual(tall.center().x(), 4)
         self.assertIs(builder.frame_extent(ext, 200, 50, fill=False), ext)
+
+    def test_original_border_restores_the_first_shapes(self):
+        project = QgsProject()
+        for key in presets.ORIGINAL_PRESETS:
+            for color in presets.ORIGINAL_COLORS:
+                layout = builder.build_layout(builder.BuildOptions(preset=key, color=color, border="original", name="o",
+                                                                   extent=QgsRectangle(0, 0, 10, 10), crs=project.crs()),
+                                              project)
+                items = [i for i in layout.items()]
+                self.assertEqual(len([i for i in items if isinstance(i, QgsLayoutItemMap)]), len(presets.PRESETS[key]["blocks"]))
+                self.assertEqual(len([i for i in items if isinstance(i, QgsLayoutItemShape)]), 0)     # no shadow, no clip
+                pics = [i for i in items if isinstance(i, QgsLayoutItemPicture)]
+                self.assertEqual(len(pics), 1)                                                         # the image only
+                self.assertTrue(pics[0].picturePath().endswith("orig_%s_%s.webp" % (key, color)))
+        # frames of the first version for the four-block preset
+        self.assertEqual(presets.blocks_for("4_blocs", "original")[0], (0.2763, 0.1090, 0.4882, 0.4870))
+        with self.assertRaises(ValueError):
+            builder.build_layout(builder.BuildOptions(preset="cercle_1", border="original"), project)
 
     def test_page_size(self):
         self.assertEqual(presets.default_page_size("2_blocs"), (420.0, 236.25))

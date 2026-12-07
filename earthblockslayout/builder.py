@@ -41,6 +41,13 @@ GLOW = {
     "sauge": (150, 205, 150), "perle": (185, 205, 240),
 }
 
+# Colour of the paper seen through the glass where the map has no data (middle of the paper gradient)
+PAPER_COLORS = {
+    "beige": (239, 215, 180), "bleu": (182, 200, 226), "ardoise": (26, 31, 43), "sauge": (196, 209, 188),
+    "perle": (234, 236, 243),
+}
+MAP_GRAY = (235, 235, 235)
+
 DEFAULT_LIGHT = 315          # the light comes from the top left: the shadow falls to the bottom right
 
 # Geometry of a block, relative to the page width
@@ -80,10 +87,15 @@ class BuildOptions(object):
 
 # ---- geometry shared by the layout and the panel preview ---------------------------------------------------------
 
-def frames_mm(preset, width, height, margin=0.0):
+def map_background(color, border):
+    """Background of the maps: the paper colour under the translucent glass, light grey behind a solid frame."""
+    return PAPER_COLORS.get(color, PAPER_COLORS["beige"]) if border == "translucent" else MAP_GRAY
+
+
+def frames_mm(preset, width, height, margin=0.0, border="translucent"):
     """Map frames (x, y, w, h) in mm."""
     result = []
-    for (x1, y1, x2, y2) in presets.PRESETS[preset]["blocks"]:
+    for (x1, y1, x2, y2) in presets.blocks_for(preset, border):
         result.append((x1 * width - margin, y1 * height - margin,
                        (x2 - x1) * width + 2 * margin, (y2 - y1) * height + 2 * margin))
     return result
@@ -272,10 +284,14 @@ def build_layout(options, project=None, register=True):
     if options.preset not in presets.PRESETS:
         raise ValueError("Unknown preset: %s" % options.preset)
     cfg = presets.PRESETS[options.preset]
-    transparent = options.transparent_background
-    overlay_path = presets.background_path(options.preset, options.color, options.border)
+    original = options.border == "original"
+    if original and not presets.has_original(options.preset, options.color):
+        raise ValueError("The original border exists only for the five square presets in beige and blue")
+    transparent = options.transparent_background and not original
+    overlay_path = (presets.original_path(options.preset, options.color) if original
+                    else presets.background_path(options.preset, options.color, options.border))
     paper_path = presets.paper_path(options.color, cfg["landscape"])
-    for path in (overlay_path, paper_path):
+    for path in (overlay_path,) if original else (overlay_path, paper_path):
         if not os.path.isfile(path):
             raise FileNotFoundError(path)
 
@@ -305,8 +321,8 @@ def build_layout(options, project=None, register=True):
     extent = options.extent
     windows = windows_mm(options.preset, width, height, options.border)
 
-    # 1) paper
-    if not transparent:
+    # 1) paper (the original images carry their own paper and shadow)
+    if not transparent and not original:
         paper = QgsLayoutItemPicture(layout)
         paper.setId("Paper")
         paper.setPicturePath(paper_path)
@@ -315,30 +331,31 @@ def build_layout(options, project=None, register=True):
         layout.addLayoutItem(paper)
 
     # 2) shadows
-    if options.shadow:
+    if options.shadow and not original:
         for i, spec in enumerate(shadow_specs(options.preset, options.color, width, height, options.border,
                                               options.light_angle)):
             _add_shadow(layout, spec, i)
 
     # 3) maps, each clipped to the shape of its block
-    for i, (x, y, w, h) in enumerate(frames_mm(options.preset, width, height, options.margin_mm)):
+    for i, (x, y, w, h) in enumerate(frames_mm(options.preset, width, height, options.margin_mm, options.border)):
         item = QgsLayoutItemMap(layout)
         item.setId("Block %d" % (i + 1))
         item.setCrs(crs)
         item.attemptSetSceneRect(QRectF(x, y, w, h))
         item.setFrameEnabled(False)
-        item.setBackgroundColor(QColor(235, 235, 235))
-        item.setBackgroundEnabled(not transparent and options.border == "solid")   # glass: see the paper through it
+        item.setBackgroundColor(QColor(*map_background(options.color, options.border)))
+        item.setBackgroundEnabled(not transparent)
         layout.addLayoutItem(item)
         if extent is not None and not extent.isEmpty():
             item.zoomToExtent(frame_extent(extent, w, h, options.fill_frames))
         if i < len(options.layers_per_block) and options.layers_per_block[i]:
             item.setLayers(list(options.layers_per_block[i]))
             item.setKeepLayerSet(True)
-        clip = _add_clip_shape(layout, windows[i], i)
-        settings = item.itemClippingSettings()
-        settings.setSourceItem(clip)
-        settings.setEnabled(True)
+        if not original:      # the original image cuts its own rounded windows
+            clip = _add_clip_shape(layout, windows[i], i)
+            settings = item.itemClippingSettings()
+            settings.setSourceItem(clip)
+            settings.setEnabled(True)
 
     # 4) the blocks (border), above the maps
     overlay = QgsLayoutItemPicture(layout)

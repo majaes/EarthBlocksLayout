@@ -43,6 +43,11 @@ PRESETS = {
                    (0.5200, 0.1100, 0.7200, 0.4656),
                    (0.2800, 0.5250, 0.4800, 0.8806),
                    (0.5200, 0.5250, 0.7200, 0.8806)],
+        # frames of the very first version: they match the original overlay images
+        "original_blocks": [(0.2763, 0.1090, 0.4882, 0.4870),
+                            (0.5107, 0.1090, 0.7203, 0.4870),
+                            (0.2763, 0.5256, 0.4882, 0.9000),
+                            (0.5107, 0.5256, 0.7203, 0.9000)],
     },
     # --- rectangular blocks (landscape page)
     "rect_1h": {
@@ -160,7 +165,12 @@ PRESET_LABELS = [
 ]
 
 # Border types, chosen before the preset: a thick translucent glass edge, or a solid frame
-BORDERS = [("translucent", "Translucent border"), ("solid", "Solid border")]
+BORDERS = [("translucent", "Translucent border"), ("solid", "Solid border"), ("original", "Original border")]
+
+# The very first shapes: the five square presets, in beige and blue, with the full-page images of the first version
+# (paper and shadow are part of the image, so the shadow controls and the background option do not apply)
+ORIGINAL_PRESETS = ("1_bloc", "2_blocs", "3_blocs", "3_blocs_portrait", "4_blocs")
+ORIGINAL_COLORS = ("beige", "bleu")
 
 COLORS = [("beige", "Beige"), ("bleu", "Blue"), ("ardoise", "Slate"), ("sauge", "Sage"), ("perle", "Pearl")]
 
@@ -170,6 +180,23 @@ BACKGROUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backg
 def background_path(preset, color, border="translucent"):
     """Overlay image holding only the blocks, for a preset, a colour and a border type."""
     return os.path.join(BACKGROUND_DIR, "bg_%s_%s_%s.webp" % (preset, color, border))
+
+
+def has_original(preset, color):
+    return preset in ORIGINAL_PRESETS and color in ORIGINAL_COLORS
+
+
+def original_path(preset, color):
+    """Full-page image of the first version (the blocks are transparent windows in it)."""
+    return os.path.join(BACKGROUND_DIR, "orig_%s_%s.webp" % (preset, color))
+
+
+def blocks_for(preset, border="translucent"):
+    """Frames of the blocks; the original border keeps the frames of the first version."""
+    cfg = PRESETS[preset]
+    if border == "original" and "original_blocks" in cfg:
+        return cfg["original_blocks"]
+    return cfg["blocks"]
 
 
 def paper_path(color, landscape=True):

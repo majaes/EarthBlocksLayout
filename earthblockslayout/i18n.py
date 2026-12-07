@@ -119,6 +119,7 @@ FR = {
     "Border type": "Type de bordure",
     "Translucent border": "Bordure translucide",
     "Solid border": "Bordure solide",
+    "Original border": "Bordure d'origine",
     "Support Earth Blocks Layout": "Soutenir Earth Blocks Layout",
     "Coming soon: support the development of Earth Blocks Layout": "Bientôt : soutenir le développement d'Earth Blocks Layout",
     "Fill each frame with the map (crop the canvas extent)": "Remplir chaque cadre avec la carte (recadrer l'étendue du canevas)",

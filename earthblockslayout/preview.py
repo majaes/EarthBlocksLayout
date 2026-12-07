@@ -16,7 +16,6 @@ from qgis.PyQt.QtGui import (
 from . import builder, presets
 
 BOX = (330, 215)            # the preview fits in this box, in pixels
-MAP_BG = QColor(235, 235, 235)
 
 
 def _block_path(window, ratio):
@@ -49,14 +48,14 @@ class LayoutPreview(QObject):
         width, height = presets.default_page_size(options.preset, options.width_mm)
         ratio = min(BOX[0] / width, BOX[1] / height)
         size = QSize(max(1, int(round(width * ratio))), max(1, int(round(height * ratio))))
-        frames = builder.frames_mm(options.preset, width, height, options.margin_mm)
+        frames = builder.frames_mm(options.preset, width, height, options.margin_mm, options.border)
         for i, (x, y, w, h) in enumerate(frames):
             layers = layers_per_block[i] if i < len(layers_per_block) and layers_per_block[i] else default_layers
             fw, fh = max(1, int(round(w * ratio))), max(1, int(round(h * ratio)))
             block_extent = builder.frame_extent(extent, w, h, options.fill_frames)
             key = (options.preset, i, fw, fh, tuple(layer.id() for layer in layers),
                    block_extent.toString(4) if block_extent is not None and not block_extent.isEmpty() else "",
-                   crs.authid() if crs is not None else "", options.margin_mm)
+                   crs.authid() if crs is not None else "", options.margin_mm, options.color, options.border)
             if self._keys.get(i) != key:
                 self._keys[i] = key
                 self._start_job(i, key, layers, block_extent, crs, QSize(fw, fh))
@@ -80,6 +79,8 @@ class LayoutPreview(QObject):
                 pass
 
     def _start_job(self, i, key, layers, extent, crs, size):
+        options = self._last[0]
+        self._color, self._border = options.color, options.border
         self._cancel(i)
         self._maps.pop(i, None)
         if not layers or extent is None or extent.isEmpty() or crs is None:
@@ -89,7 +90,7 @@ class LayoutPreview(QObject):
         settings.setDestinationCrs(crs)
         settings.setExtent(extent)
         settings.setOutputSize(size)
-        settings.setBackgroundColor(MAP_BG)
+        settings.setBackgroundColor(QColor(*builder.map_background(self._color, self._border)))
         job = QgsMapRendererParallelJob(settings)
         self._jobs[i] = job
         job.finished.connect(lambda i=i, job=job, key=key: self._job_done(i, job, key))
@@ -143,7 +144,10 @@ class LayoutPreview(QObject):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
 
-        if options.transparent_background:   # checkerboard: shows what stays transparent
+        original = options.border == "original"
+        if original:
+            pass        # the image of the first version carries its own paper and shadow
+        elif options.transparent_background:   # checkerboard: shows what stays transparent
             cell = 8
             for cy in range(0, size.height(), cell):
                 for cx in range(0, size.width(), cell):
@@ -154,24 +158,27 @@ class LayoutPreview(QObject):
             if paper is not None and not paper.isNull():
                 painter.drawImage(0, 0, paper)
 
-        if options.shadow:
+        if options.shadow and not original:
             specs = builder.shadow_specs(options.preset, options.color, width, height, options.border,
                                          options.light_angle)
             painter.drawImage(0, 0, self._shadow_layer(size, specs, ratio))
 
-        windows = builder.windows_mm(options.preset, width, height, options.border)
+        windows = None if original else builder.windows_mm(options.preset, width, height, options.border)
         for i, (x, y, w, h) in enumerate(frames):
             painter.save()
-            painter.setClipPath(_block_path(windows[i], ratio))
+            if windows is not None:
+                painter.setClipPath(_block_path(windows[i], ratio))
             target = QRectF(x * ratio, y * ratio, w * ratio, h * ratio)
             image = self._maps.get(i)
             if image is not None and not image.isNull():
                 painter.drawImage(target, image)
-            elif options.border == "solid" and not options.transparent_background:
-                painter.fillRect(target, MAP_BG)
+            elif not options.transparent_background:
+                painter.fillRect(target, QColor(*builder.map_background(options.color, options.border)))
             painter.restore()
 
-        overlay = self._scaled(presets.background_path(options.preset, options.color, options.border), size)
+        overlay_path = (presets.original_path(options.preset, options.color) if original
+                        else presets.background_path(options.preset, options.color, options.border))
+        overlay = self._scaled(overlay_path, size)
         if overlay is not None and not overlay.isNull():
             painter.drawImage(0, 0, overlay)
 

@@ -192,6 +192,10 @@
       {
         "q": "How do I change the direction of the shadow?",
         "a": "Turn the circular dial under \"Cast a shadow\": it sets where the light comes from, and the shadow falls on the opposite side. Untick the box to remove the shadow."
+      },
+      {
+        "q": "What is the Original border?",
+        "a": "The very first shapes of the plugin: the five square presets in beige and blue, as full-page images that carry their own paper and shadow. The shadow options and the background option do not apply to them."
       }
     ],
     "fr": [
@@ -266,6 +270,10 @@
       {
         "q": "Comment changer la direction de l'ombre ?",
         "a": "Tournez le bouton circulaire sous « Projeter une ombre » : il règle d'où vient la lumière, et l'ombre tombe du côté opposé. Décochez la case pour supprimer l'ombre."
+      },
+      {
+        "q": "Qu'est-ce que la bordure d'origine ?",
+        "a": "Les toutes premières formes de l'extension : les cinq modèles carrés en beige et bleu, sous forme d'images pleine page qui portent leur propre papier et leur ombre. Les options d'ombre et de fond ne s'appliquent pas à elles."
       }
     ]
   },
@@ -282,6 +290,14 @@
     ]
   },
   "releases": {
+    "0.7.0": {
+      "en": "The first shapes are back: Original border.",
+      "fr": "Les toutes premières formes reviennent : bordure d'origine."
+    },
+    "0.6.3": {
+      "en": "Paper colour under the glass; tested in QGIS.",
+      "fr": "Couleur du papier sous le verre ; testé dans QGIS."
+    },
     "0.6.2": {
       "en": "Glass look, diffuse shadows, blocks stand on the paper.",
       "fr": "Verre plus réaliste, ombres diffuses, blocs posés sur le papier."

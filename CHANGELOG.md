@@ -5,6 +5,25 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-07
+
+### Added
+- **Original border**: the very first shapes are back, as a third border type. The five square presets (1, 2, 3, 3
+  portrait, 4 blocks), in beige and blue, use the full-page images of the first version, with their own paper and
+  shadow. The preset and colour lists grey out what the original border does not offer, and the shadow and
+  background options are disabled for it.
+
+## [0.6.3] - 2026-12-07
+
+### Fixed
+- Under the translucent glass, where the map has no data, the paper colour of the theme is shown instead of the
+  shadow, which made a dark patch inside the block.
+
+### Tested
+- The plugin was run inside real QGIS 3.44.15 and 4.0.1 (isolated profile): load, toolbar button, docked panel,
+  live preview, light dial, layout creation, layout designer, PNG export, "overwrite or create new", language switch,
+  unload and reload, without error.
+
 ## [0.6.2] - 2026-12-06
 
 ### Changed
