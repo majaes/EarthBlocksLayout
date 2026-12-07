@@ -15,7 +15,9 @@ earthblockslayout/    the plugin (what gets installed)
   about.py            About tab content (HTML, EN/FR)
   i18n.py             English/French strings, EN/FR switch and listeners
   log.py              QGIS message log + panel Log tab
-  backgrounds/        the full-page images orig_<model>_<colour>.webp (WebP with alpha, 10 files)
+  tint.py             recolours the paper of the single-block shapes (hue slider, numpy)
+  backgrounds/        the full-page images orig_<model>_<colour>.webp (10 files) and, for the four shapes,
+                      shape_<shape>_final / _fond / _forme.webp (WebP with alpha)
   metadata.txt        plugin metadata (QGIS plugin repository)
 tests/                headless tests (builder, presets)
 dev/build_zip.py      builds dist/earthblockslayout-<version>.zip

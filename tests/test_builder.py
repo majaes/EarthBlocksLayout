@@ -22,15 +22,23 @@ _app.initQgis()
 class BuilderTest(unittest.TestCase):
     def test_every_image_exists(self):
         for key, _label in presets.PRESET_LABELS:
+            if presets.is_tintable(key):
+                for part in ("final", "fond", "forme"):
+                    self.assertTrue(os.path.isfile(presets.shape_image_path(key, part)), (key, part))
+                continue
             for color, _ in presets.COLORS:
                 self.assertTrue(os.path.isfile(presets.overlay_path(key, color)), (key, color))
 
-    def test_only_the_original_models(self):
+    def test_models_and_images(self):
         self.assertEqual(sorted(k for k, _ in presets.PRESET_LABELS), sorted(presets.PRESETS))
-        self.assertEqual(list(presets.PRESETS), ["1_bloc", "2_blocs", "3_blocs", "3_blocs_portrait", "4_blocs"])
+        self.assertEqual(list(presets.PRESETS), ["1_bloc", "2_blocs", "3_blocs", "3_blocs_portrait", "4_blocs",
+                                                 "shape_square", "shape_circle", "shape_rect_h", "shape_rect_v"])
         self.assertEqual([c for c, _ in presets.COLORS], ["beige", "bleu"])
-        self.assertEqual(sorted(os.listdir(presets.BACKGROUND_DIR)),
-                         sorted("orig_%s_%s.webp" % (k, c) for k in presets.PRESETS for c, _ in presets.COLORS))
+        expected = ["orig_%s_%s.webp" % (k, c) for k in presets.PRESETS if not presets.is_tintable(k)
+                    for c, _ in presets.COLORS]
+        expected += ["shape_%s_%s.webp" % (k, p) for k in ("square", "circle", "rect_h", "rect_v")
+                     for p in ("final", "fond", "forme")]
+        self.assertEqual(sorted(os.listdir(presets.BACKGROUND_DIR)), sorted(expected))
 
     def test_original_models_are_untouched(self):
         """The first shapes keep the frames of the first version."""
@@ -40,6 +48,8 @@ class BuilderTest(unittest.TestCase):
 
     def test_layouts_have_expected_items(self):
         for key, _label in presets.PRESET_LABELS:
+            if presets.is_tintable(key):
+                continue
             project = QgsProject()
             opts = builder.BuildOptions(preset=key, color="bleu", name="T", title="a", subtitle="b", credits="c",
                                         extent=QgsRectangle(0, 0, 10, 10), crs=project.crs())
@@ -73,7 +83,39 @@ class BuilderTest(unittest.TestCase):
         self.assertAlmostEqual(tall.width(), 3)
         self.assertIs(builder.frame_extent(ext, 200, 50, fill=False), ext)
 
+    def test_shapes_default_to_the_final_model(self):
+        for key in ("shape_square", "shape_circle", "shape_rect_h", "shape_rect_v"):
+            project = QgsProject()
+            layout = builder.build_layout(builder.BuildOptions(preset=key, name="S", extent=QgsRectangle(0, 0, 10, 10),
+                                                               crs=project.crs()), project)
+            pics = [i for i in layout.items() if isinstance(i, QgsLayoutItemPicture)]
+            self.assertEqual(len(pics), 1)
+            self.assertTrue(pics[0].picturePath().endswith("shape_%s_final.webp" % presets.PRESETS[key]["image_key"]))
+            self.assertEqual(len([i for i in layout.items() if isinstance(i, QgsLayoutItemMap)]), 1)
+
+    def test_hue_recolours_only_the_paper(self):
+        from qgis.PyQt.QtGui import QImage
+        from earthblockslayout import tint
+        project = QgsProject()
+        opts = builder.BuildOptions(preset="shape_circle", name="H", hue=210, extent=QgsRectangle(0, 0, 10, 10),
+                                    crs=project.crs())
+        layout = builder.build_layout(opts, project)
+        pics = {i.id(): i for i in layout.items() if isinstance(i, QgsLayoutItemPicture)}
+        self.assertEqual(sorted(pics), ["Earth Blocks background", "Earth Blocks shape"])
+        self.assertTrue(pics["Earth Blocks background"].picturePath().startswith("base64:"))
+        self.assertTrue(pics["Earth Blocks shape"].picturePath().endswith("shape_circle_forme.webp"))
+        # the paper is bluer, the alpha (opening) and the orange glow are kept
+        src = QImage(presets.shape_image_path("shape_circle", "fond")).convertToFormat(QImage.Format.Format_RGBA8888)
+        out = tint.tint_image(src, 210)
+        self.assertEqual(out.pixelColor(5, 5).alpha(), src.pixelColor(5, 5).alpha())
+        self.assertGreater(out.pixelColor(5, 5).blue(), out.pixelColor(5, 5).red())
+        self.assertEqual(out.pixelColor(1200, 600).alpha(), 0)       # opening stays transparent
+        self.assertIsNone(builder.active_hue("2_blocs", 210))         # original models are not recoloured
+        self.assertEqual(tint.tint_image(src, tint.DEFAULT_HUE).pixelColor(5, 5).hue() // 10, 3)
+
     def test_page_size(self):
+        self.assertEqual(presets.default_page_size("shape_square"), (420.0, 236.25))
+        self.assertEqual(presets.default_page_size("shape_rect_v"), (240.0, 280.0))
         self.assertEqual(presets.default_page_size("2_blocs"), (420.0, 236.25))
         self.assertEqual(presets.default_page_size("3_blocs_portrait"), (240.0, 300.0))
 

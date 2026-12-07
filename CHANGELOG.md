@@ -5,6 +5,12 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+### Added
+- Four **single-block shape models**: square, circle, horizontal rectangle and vertical rectangle. Each comes as
+  the finished model (used as it is) plus its paper ("fond") and its glass shape ("forme") as separate images.
+- **Paper colour slider** for these models: it recolours only the paper; texture, shadow, orange glow and the glass
+  shape are unchanged. The recoloured paper is stored inside the layout (no extra file). Texts follow the hue.
+
 ## [0.8.0] - 2026-12-07
 
 ### Changed

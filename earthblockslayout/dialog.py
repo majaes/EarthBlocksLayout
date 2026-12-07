@@ -12,11 +12,11 @@ from qgis.PyQt.QtCore import Qt, QTimer, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QIcon, QImageReader, QPainter, QPixmap
 from qgis.PyQt.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QListWidget, QListWidgetItem, QMessageBox, QPushButton, QRadioButton, QScrollArea, QTabWidget, QTextBrowser,
+    QListWidget, QListWidgetItem, QMessageBox, QPushButton, QRadioButton, QScrollArea, QSlider, QTabWidget, QTextBrowser,
     QTextEdit, QToolButton, QVBoxLayout, QWidget,
 )
 
-from . import builder, i18n, log, presets, updates
+from . import builder, i18n, log, presets, tint, updates
 from .preview import LayoutPreview
 from .about import about_html
 from .i18n import tr
@@ -218,6 +218,27 @@ class EarthBlocksPanel(QWidget):
             self.color_combo.addItem(QIcon(pix), "", key)
         v.addWidget(self.color_combo)
 
+        # paper colour of the single-block shapes: a hue slider instead of the beige / blue choice
+        self.hue_box = QWidget()
+        hv = QVBoxLayout(self.hue_box)
+        hv.setContentsMargins(0, 0, 0, 0)
+        self.chk_hue = QCheckBox()
+        self._t(self.chk_hue.setText, "Change the paper colour")
+        self._t(self.chk_hue.setToolTip, "Unchecked: the original beige paper. Checked: the slider changes the colour of the "
+                "paper only; texture, shadow, glow and glass shape are kept.")
+        hue_row = QHBoxLayout()
+        self.hue_slider = QSlider(Qt.Orientation.Horizontal)
+        self.hue_slider.setRange(0, 359)
+        self.hue_slider.setValue(tint.DEFAULT_HUE)
+        self.hue_swatch = QLabel()
+        self.hue_swatch.setFixedSize(22, 16)
+        hue_row.addWidget(self.hue_slider, 1)
+        hue_row.addWidget(self.hue_swatch)
+        hv.addWidget(self.chk_hue)
+        hv.addLayout(hue_row)
+        v.addWidget(self.hue_box)
+        self._update_hue_ui()
+
         self.grp_texts = QgsCollapsibleGroupBox()
         self._t(self.grp_texts.setTitle, "Texts")
         form = QFormLayout(self.grp_texts)
@@ -333,6 +354,10 @@ class EarthBlocksPanel(QWidget):
         self.btn_close.clicked.connect(lambda: self.dock.hide() if self.dock is not None else self.close())
         self.preset_combo.currentIndexChanged.connect(self._on_preset_changed)
         self.color_combo.currentIndexChanged.connect(self._schedule_preview)
+        self.chk_hue.toggled.connect(self._update_hue_ui)
+        self.chk_hue.toggled.connect(self._schedule_preview)
+        self.hue_slider.valueChanged.connect(self._update_hue_ui)
+        self.hue_slider.valueChanged.connect(self._schedule_preview)
         self.chk_fill.toggled.connect(self._schedule_preview)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.textChanged.connect(self._schedule_preview)
@@ -400,9 +425,27 @@ class EarthBlocksPanel(QWidget):
             crs=canvas.mapSettings().destinationCrs(),
             layers_per_block=[w.selected_layers() for w in self.block_widgets],
             fill_frames=self.chk_fill.isChecked(),
+            hue=self._hue(),
         )
 
+    def _hue(self):
+        """Hue chosen with the slider, or None (original paper, or a model that cannot be recoloured)."""
+        if presets.is_tintable(self.preset_combo.currentData()) and self.chk_hue.isChecked():
+            return self.hue_slider.value()
+        return None
+
+    def _update_hue_ui(self, *_):
+        tintable = presets.is_tintable(self.preset_combo.currentData())
+        self.hue_box.setVisible(tintable)
+        self.color_combo.setEnabled(not tintable)
+        self.hue_slider.setEnabled(self.chk_hue.isChecked())
+        color = tint.paper_color(self.hue_slider.value()) if self.chk_hue.isChecked() else QColor(233, 223, 208)
+        pix = QPixmap(22, 16)
+        pix.fill(color)
+        self.hue_swatch.setPixmap(pix)
+
     def _on_preset_changed(self, *_):
+        self._update_hue_ui()
         self._schedule_preview()
         self._rebuild_block_tabs()
 
@@ -470,6 +513,8 @@ class EarthBlocksPanel(QWidget):
     def reset(self):
         self.preset_combo.setCurrentIndex(1)
         self.color_combo.setCurrentIndex(0)
+        self.chk_hue.setChecked(False)
+        self.hue_slider.setValue(tint.DEFAULT_HUE)
         self.chk_fill.setChecked(True)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.clear()
