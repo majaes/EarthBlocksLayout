@@ -6,7 +6,8 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 ## [Unreleased]
 
 ### Added
-- Four **single-block shape models**: square, circle, horizontal rectangle and vertical rectangle. Each comes as
+- Three **single-block shape models**, named like the original 1 block: circle, horizontal rectangle and vertical
+  rectangle (the square is the original 1 block). Each comes as
   the finished model (used as it is) plus its paper ("fond") and its glass shape ("forme") as separate images.
 - **White paper** for every model, and it is the new default.
 

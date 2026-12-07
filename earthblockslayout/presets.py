@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 ANABA MANGA
 """The models of the plugin: the five original shapes (1, 2, 3, 3 portrait and 4 blocks), in beige and blue, and the
-four single-block shapes (square, circle, horizontal and vertical rectangle) whose paper colour can be changed.
+three single-block shapes (circle, horizontal and vertical rectangle) whose paper colour can be changed.
 
 Each model is a full-page image laid above the maps; the blocks are transparent windows in it. Frames are fractions
 of the page: (x1, y1, x2, y2), y measured from the TOP. They are a little larger than the transparent windows: the
@@ -41,7 +41,8 @@ PRESETS = {
     },
 }
 
-# The single-block shapes. Each one comes as three images of the same size (the canvas `size`, in pixels):
+# The extra single-block shapes (the square one is the original 1 block). Each one comes as three images of the
+# same size (the canvas `size`, in pixels):
 #   shape_<key>_final.webp   the finished model (paper + shadows + glass shape), used as it is for the default paper
 #   shape_<key>_fond.webp    the paper with texture, shadow and orange glow, and the exact opening of the shape
 #   shape_<key>_forme.webp   the glass shape alone, laid over the paper
@@ -50,7 +51,6 @@ PRESETS = {
 # image clips it to the shape.
 OUTSET = 8
 _SHAPES = {
-    "shape_square": dict(key="square", size=(2400, 1350), window=(801, 231, 1557, 1041), landscape=True, width=420.0),
     "shape_circle": dict(key="circle", size=(2400, 1350), window=(788, 237, 1570, 1038), landscape=True, width=420.0),
     "shape_rect_h": dict(key="rect_h", size=(2800, 1350), window=(455, 263, 2346, 1036), landscape=True, width=420.0),
     "shape_rect_v": dict(key="rect_v", size=(2400, 2800), window=(823, 445, 1578, 2354), landscape=False, width=240.0),
@@ -72,10 +72,9 @@ PRESET_LABELS = [
     ("3_blocs", "3 blocks (landscape)"),
     ("3_blocs_portrait", "3 blocks (portrait)"),
     ("4_blocs", "4 blocks (landscape)"),
-    ("shape_square", "Square block"),
-    ("shape_circle", "Circle block"),
-    ("shape_rect_h", "Horizontal rectangle"),
-    ("shape_rect_v", "Vertical rectangle"),
+    ("shape_circle", "1 block, circle (landscape)"),
+    ("shape_rect_h", "1 block, horizontal rectangle (landscape)"),
+    ("shape_rect_v", "1 block, vertical rectangle (portrait)"),
 ]
 
 # Paper colours, in the order of the slider (the first one is the default). White is made from the beige image.

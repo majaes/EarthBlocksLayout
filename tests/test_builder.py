@@ -29,11 +29,11 @@ class BuilderTest(unittest.TestCase):
     def test_models_and_images(self):
         self.assertEqual(sorted(k for k, _ in presets.PRESET_LABELS), sorted(presets.PRESETS))
         self.assertEqual(list(presets.PRESETS), ["1_bloc", "2_blocs", "3_blocs", "3_blocs_portrait", "4_blocs",
-                                                 "shape_square", "shape_circle", "shape_rect_h", "shape_rect_v"])
+                                                 "shape_circle", "shape_rect_h", "shape_rect_v"])
         self.assertEqual([c for c, _ in presets.COLORS], ["white", "beige", "bleu"])   # white is the default
         expected = ["orig_%s_%s.webp" % (k, c) for k in presets.PRESETS if not presets.is_tintable(k)
                     for c in ("beige", "bleu")]
-        expected += ["shape_%s_%s.webp" % (k, p) for k in ("square", "circle", "rect_h", "rect_v")
+        expected += ["shape_%s_%s.webp" % (k, p) for k in ("circle", "rect_h", "rect_v")
                      for p in ("final", "fond", "forme")]
         self.assertEqual(sorted(os.listdir(presets.BACKGROUND_DIR)), sorted(expected))
 
@@ -65,7 +65,7 @@ class BuilderTest(unittest.TestCase):
                         self.assertTrue(picture_path.startswith("base64:"), (key, color))
 
     def test_beige_shapes_use_the_final_model_as_it_is(self):
-        for key in ("shape_square", "shape_circle", "shape_rect_h", "shape_rect_v"):
+        for key in ("shape_circle", "shape_rect_h", "shape_rect_v"):
             layers = presets.overlay_layers(key, "beige")
             self.assertEqual(len(layers), 1)
             self.assertTrue(layers[0][1].endswith("shape_%s_final.webp" % presets.PRESETS[key]["image_key"]))
@@ -106,7 +106,7 @@ class BuilderTest(unittest.TestCase):
         self.assertIs(builder.frame_extent(ext, 200, 50, fill=False), ext)
 
     def test_page_size(self):
-        self.assertEqual(presets.default_page_size("shape_square"), (420.0, 236.25))
+        self.assertEqual(presets.default_page_size("shape_circle"), (420.0, 236.25))
         self.assertEqual(presets.default_page_size("shape_rect_v"), (240.0, 280.0))
         self.assertEqual(presets.default_page_size("2_blocs"), (420.0, 236.25))
         self.assertEqual(presets.default_page_size("3_blocs_portrait"), (240.0, 300.0))
