@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 ANABA MANGA
 """The models of the plugin: the five original shapes (1, 2, 3, 3 portrait and 4 blocks), in beige and blue, and the
-round and rectangular models (1, 2 and 3 blocks); every model has a white (default), a beige and a blue paper.
+round and rectangular models (1 to 4 blocks); every model has a white (default), a beige and a blue paper.
 
 Each model is a full-page image laid above the maps; the blocks are transparent windows in it. Frames are fractions
 of the page: (x1, y1, x2, y2), y measured from the TOP. They are a little larger than the transparent windows: the
@@ -41,38 +41,40 @@ PRESETS = {
     },
 }
 
-# The round and rectangular models (the square ones are the original models). Each one comes as three images of the
-# same size (the canvas `size`, in pixels):
-#   shape_<key>_final.webp   the finished model (paper + shadows + glass shapes), used as it is for the beige paper
-#   shape_<key>_fond.webp    the paper with texture, shadows and orange glow, and the exact openings of the blocks
-#   shape_<key>_forme.webp   the glass shapes alone, laid over the paper
-# White and blue only recolour the paper of the "fond" (see tint.py); texture, shadows, glow and glass are kept.
-# `windows` are the transparent openings in pixels (x1, y1, x2, y2); the map frames are OUTSET px larger on each side,
-# the image clips them to the shape. The 2 and 3 block images are made by dev/build_shapes.py from the single block.
+# The round and rectangular models (the square ones are the original models). Each one is a full-page image per paper
+# colour, shape_<key>_<white|beige|bleu>.webp, made of the paper (texture, shadows, orange glow) and the glass shapes
+# with transparent openings, like the original models. `windows` are the openings in pixels (x1, y1, x2, y2), in
+# reading order; the map frames are OUTSET px larger on each side, the image clips them to the shape.
 OUTSET = 8
 _C, _H, _V = (2400, 1350), (2800, 1350), (2400, 2800)
 _SHAPES = {
-    "shape_circle": dict(key="circle", size=_C, landscape=True, width=420.0, windows=[(788, 237, 1570, 1038)]),
-    "shape_circle_2": dict(key="circle_2", size=_C, landscape=True, width=420.0,
-                           windows=[(436, 287, 1090, 957), (1311, 287, 1965, 957)]),
-    "shape_circle_3": dict(key="circle_3", size=_C, landscape=True, width=420.0,
-                           windows=[(340, 378, 808, 856), (978, 378, 1446, 856), (1614, 378, 2080, 856)]),
-    "shape_rect_h": dict(key="rect_h", size=_H, landscape=True, width=420.0, windows=[(455, 263, 2346, 1036)]),
-    "shape_rect_h_2": dict(key="rect_h_2", size=_H, landscape=True, width=420.0,
-                           windows=[(899, 175, 1901, 585), (899, 685, 1901, 1095)]),
-    "shape_rect_h_3": dict(key="rect_h_3", size=_H, landscape=True, width=420.0,
-                           windows=[(1045, 130, 1755, 420), (1045, 490, 1755, 780), (1045, 850, 1755, 1140)]),
-    "shape_rect_v": dict(key="rect_v", size=_V, landscape=False, width=240.0, windows=[(823, 445, 1578, 2354)]),
-    "shape_rect_v_2": dict(key="rect_v_2", size=_V, landscape=False, width=240.0,
-                           windows=[(432, 467, 1092, 2133), (1308, 467, 1968, 2133)]),
-    "shape_rect_v_3": dict(key="rect_v_3", size=_V, landscape=False, width=240.0,
-                           windows=[(245, 651, 759, 1949), (943, 651, 1457, 1949), (1641, 651, 2155, 1949)]),
+    "shape_circle": dict(size=_C, landscape=True, width=420.0, windows=[(787, 236, 1572, 1022)]),
+    "shape_circle_2": dict(size=_C, landscape=True, width=420.0,
+                           windows=[(436, 287, 1092, 944), (1311, 287, 1967, 944)]),
+    "shape_circle_3": dict(size=_C, landscape=True, width=420.0,
+                           windows=[(340, 377, 808, 847), (978, 377, 1447, 847), (1613, 377, 2081, 847)]),
+    "shape_circle_4": dict(size=_C, landscape=True, width=420.0,
+                           windows=[(664, 149, 1168, 653), (1224, 149, 1728, 653),
+                                    (664, 708, 1168, 1212), (1224, 708, 1728, 1212)]),
+    "shape_rect_h": dict(size=_H, landscape=True, width=420.0, windows=[(455, 262, 2347, 1020)]),
+    "shape_rect_h_2": dict(size=_H, landscape=True, width=420.0,
+                           windows=[(898, 176, 1901, 577), (899, 686, 1901, 1087)]),
+    "shape_rect_h_3": dict(size=_H, landscape=True, width=420.0,
+                           windows=[(1046, 130, 1756, 414), (1046, 490, 1756, 774), (1046, 850, 1756, 1134)]),
+    "shape_rect_h_4": dict(size=_H, landscape=True, width=420.0,
+                           windows=[(424, 274, 1373, 653), (1427, 274, 2376, 653),
+                                    (424, 707, 1373, 1086), (1427, 707, 2376, 1086)]),
+    "shape_rect_v": dict(size=_V, landscape=False, width=240.0, windows=[(822, 445, 1580, 2337)]),
+    "shape_rect_v_2": dict(size=_V, landscape=False, width=240.0,
+                           windows=[(431, 467, 1093, 2118), (1308, 467, 1969, 2118)]),
+    "shape_rect_v_3": dict(size=_V, landscape=False, width=240.0,
+                           windows=[(245, 651, 759, 1939), (943, 651, 1458, 1939), (1641, 651, 2155, 1939)]),
 }
 for _name, _cfg in _SHAPES.items():
     _w, _h = _cfg["size"]
     PRESETS[_name] = {
-        "shape": _cfg["key"], "landscape": _cfg["landscape"], "tintable": True,
-        "aspect": (_w, _h), "base_width": _cfg["width"], "image_key": _cfg["key"],
+        "shape": _name[len("shape_"):], "landscape": _cfg["landscape"], "own_images": True,
+        "aspect": (_w, _h), "base_width": _cfg["width"],
         "blocks": [(round((x1 - OUTSET) / _w, 4), round((y1 - OUTSET) / _h, 4),
                     round((x2 + OUTSET) / _w, 4), round((y2 + OUTSET) / _h, 4)) for x1, y1, x2, y2 in _cfg["windows"]],
     }
@@ -87,9 +89,11 @@ PRESET_LABELS = [
     ("shape_circle", "1 round block (landscape)"),
     ("shape_circle_2", "2 round blocks (landscape)"),
     ("shape_circle_3", "3 round blocks (landscape)"),
+    ("shape_circle_4", "4 round blocks (landscape)"),
     ("shape_rect_h", "1 rectangular block (landscape)"),
     ("shape_rect_h_2", "2 rectangular blocks (landscape)"),
     ("shape_rect_h_3", "3 rectangular blocks (landscape)"),
+    ("shape_rect_h_4", "4 rectangular blocks (landscape)"),
     ("shape_rect_v", "1 rectangular block (portrait)"),
     ("shape_rect_v_2", "2 rectangular blocks (portrait)"),
     ("shape_rect_v_3", "3 rectangular blocks (portrait)"),
@@ -107,26 +111,18 @@ def overlay_path(preset, color="beige"):
 
 
 def overlay_layers(preset, color="white"):
-    """Pictures to stack above the maps, bottom first: [(item id, image path, recolor)], `recolor` being None (use the
-    file as it is), "white" or "bleu" (recolour the paper, see tint.py)."""
-    if is_tintable(preset):
-        if color == "beige":
-            return [("Earth Blocks overlay", shape_image_path(preset, "final"), None)]
-        return [("Earth Blocks background", shape_image_path(preset, "fond"), color),
-                ("Earth Blocks shape", shape_image_path(preset, "forme"), None)]
+    """Pictures to stack above the maps: [(item id, image path, recolor)], `recolor` being None (use the file as it
+    is) or "white" (the original models have no white image: their beige paper is whitened, see tint.py)."""
+    if PRESETS[preset].get("own_images"):
+        return [("Earth Blocks overlay", shape_image_path(preset, color), None)]
     if color == "white":
         return [("Earth Blocks overlay", overlay_path(preset, "beige"), "white")]
     return [("Earth Blocks overlay", overlay_path(preset, color), None)]
 
 
-def is_tintable(preset):
-    """True for the single-block shapes (paper and glass shape are separate images)."""
-    return bool(PRESETS[preset].get("tintable"))
-
-
-def shape_image_path(preset, part):
-    """Image of a single-block shape: part is "final", "fond" or "forme"."""
-    return os.path.join(BACKGROUND_DIR, "shape_%s_%s.webp" % (PRESETS[preset]["image_key"], part))
+def shape_image_path(preset, color):
+    """Image of a round or rectangular model in a paper colour (white, beige or bleu)."""
+    return os.path.join(BACKGROUND_DIR, "%s_%s.webp" % (preset, color))
 
 
 def default_page_size(preset, width_mm=None):

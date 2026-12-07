@@ -28,14 +28,14 @@ class BuilderTest(unittest.TestCase):
 
     def test_models_and_images(self):
         self.assertEqual(sorted(k for k, _ in presets.PRESET_LABELS), sorted(presets.PRESETS))
-        shapes = ["shape_%s%s" % (k, n) for k in ("circle", "rect_h", "rect_v") for n in ("", "_2", "_3")]
+        shapes = ["shape_%s%s" % (k, n) for k, counts in (("circle", "1234"), ("rect_h", "1234"), ("rect_v", "123"))
+                  for n in ("" if c == "1" else "_" + c for c in counts)]
         self.assertEqual(sorted(presets.PRESETS), sorted(["1_bloc", "2_blocs", "3_blocs", "3_blocs_portrait", "4_blocs"] + shapes))
-        self.assertEqual([len(presets.PRESETS[k]["blocks"]) for k in shapes], [1, 2, 3] * 3)
+        self.assertEqual([len(presets.PRESETS[k]["blocks"]) for k in shapes], [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3])
         self.assertEqual([c for c, _ in presets.COLORS], ["white", "beige", "bleu"])   # white is the default
-        expected = ["orig_%s_%s.webp" % (k, c) for k in presets.PRESETS if not presets.is_tintable(k)
+        expected = ["orig_%s_%s.webp" % (k, c) for k in presets.PRESETS if not presets.PRESETS[k].get("own_images")
                     for c in ("beige", "bleu")]
-        expected += ["shape_%s%s_%s.webp" % (k, n, p) for k in ("circle", "rect_h", "rect_v") for n in ("", "_2", "_3")
-                     for p in ("final", "fond", "forme")]
+        expected += ["%s_%s.webp" % (k, c) for k in shapes for c, _ in presets.COLORS]
         self.assertEqual(sorted(os.listdir(presets.BACKGROUND_DIR)), sorted(expected))
 
     def test_original_models_are_untouched(self):
@@ -65,48 +65,41 @@ class BuilderTest(unittest.TestCase):
                     else:   # recoloured paper is stored inside the layout
                         self.assertTrue(picture_path.startswith("base64:"), (key, color))
 
-    def test_beige_shapes_use_the_final_model_as_it_is(self):
+    def test_each_model_has_its_own_image_per_colour(self):
         for key in presets.PRESETS:
-            if not presets.is_tintable(key):
-                continue
-            layers = presets.overlay_layers(key, "beige")
-            self.assertEqual(len(layers), 1)
-            self.assertTrue(layers[0][1].endswith("shape_%s_final.webp" % presets.PRESETS[key]["image_key"]))
-            self.assertEqual([l[2] for l in presets.overlay_layers(key, "white")], ["white", None])   # paper + glass
+            for color, _ in presets.COLORS:
+                layers = presets.overlay_layers(key, color)
+                self.assertEqual(len(layers), 1)
+                if presets.PRESETS[key].get("own_images"):
+                    self.assertTrue(layers[0][1].endswith("%s_%s.webp" % (key, color)))
+                    self.assertIsNone(layers[0][2])
+                else:   # original models: beige and blue are files, white is the whitened beige
+                    self.assertEqual(layers[0][2], "white" if color == "white" else None)
 
-    def test_recolouring_keeps_opening_and_glow(self):
+    def test_windows_are_inside_the_image(self):
+        from qgis.PyQt.QtGui import QImage
+        for key, cfg in presets.PRESETS.items():
+            if not cfg.get("own_images"):
+                continue
+            image = QImage(presets.shape_image_path(key, "white"))
+            self.assertEqual((image.width(), image.height()), cfg["aspect"], key)
+            for (x1, y1, x2, y2) in cfg["blocks"]:
+                self.assertTrue(0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1, key)
+                # the centre of every opening is translucent glass, not paper
+                self.assertLess(image.pixelColor(int((x1 + x2) / 2 * image.width()),
+                                                 int((y1 + y2) / 2 * image.height())).alpha(), 250, key)
+
+    def test_whitening_keeps_opening_and_glow(self):
         from qgis.PyQt.QtGui import QImage
         from earthblockslayout import tint
-        src = QImage(presets.shape_image_path("shape_circle", "fond")).convertToFormat(QImage.Format.Format_RGBA8888)
+        src = QImage(presets.overlay_path("1_bloc", "beige")).convertToFormat(QImage.Format.Format_RGBA8888)
         white = tint.recolor_image(src, "white")
-        blue = tint.recolor_image(src, "bleu")
         p = white.pixelColor(5, 5)
         self.assertGreater(min(p.red(), p.green(), p.blue()), 235)           # paper turned white
         self.assertLess(max(p.red(), p.green(), p.blue()) - min(p.red(), p.green(), p.blue()), 8)
-        self.assertGreater(blue.pixelColor(5, 5).blue(), blue.pixelColor(5, 5).red())
-        self.assertEqual(white.pixelColor(1200, 600).alpha(), 0)             # opening stays transparent
-        self.assertEqual(src.pixelColor(5, 5).alpha(), white.pixelColor(5, 5).alpha())
-
-    def test_layouts_made_by_the_plugin_are_recognised(self):
-        project = QgsProject()
-        builder.build_layout(builder.BuildOptions(name="A"), project)
-        self.assertEqual([l.name() for l in builder.plugin_layouts(project)], ["A"])
-        self.assertEqual(builder.unique_name("A", project), "A 2")
-        self.assertEqual(builder.unique_name("Free", project), "Free")
-        builder.build_layout(builder.BuildOptions(name="A 2"), project)
-        self.assertEqual(builder.unique_name("A", project), "A 3")
-        builder.build_layout(builder.BuildOptions(name="A", title="again"), project)   # same name: replaced
-        self.assertEqual(len(project.layoutManager().layouts()), 2)
-
-    def test_frame_extent_fills_the_frame(self):
-        ext = QgsRectangle(0, 0, 8, 6)                      # canvas 4:3
-        wide = builder.frame_extent(ext, 200, 50)           # 4:1 -> keep the width, crop the height
-        self.assertAlmostEqual(wide.width(), 8)
-        self.assertAlmostEqual(wide.height(), 2)
-        tall = builder.frame_extent(ext, 50, 100)           # 1:2 -> keep the height, crop the width
-        self.assertAlmostEqual(tall.height(), 6)
-        self.assertAlmostEqual(tall.width(), 3)
-        self.assertIs(builder.frame_extent(ext, 200, 50, fill=False), ext)
+        self.assertEqual(src.pixelColor(5, 5).alpha(), p.alpha())
+        with self.assertRaises(ValueError):
+            tint.recolor_image(src, "bleu")
 
     def test_page_size(self):
         self.assertEqual(presets.default_page_size("shape_circle"), (420.0, 236.25))

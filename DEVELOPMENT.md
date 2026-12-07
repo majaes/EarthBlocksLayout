@@ -15,9 +15,9 @@ earthblockslayout/    the plugin (what gets installed)
   about.py            About tab content (HTML, EN/FR)
   i18n.py             English/French strings, EN/FR switch and listeners
   log.py              QGIS message log + panel Log tab
-  tint.py             recolours the paper to white / blue (numpy)
-  backgrounds/        the full-page images orig_<model>_<colour>.webp (10 files) and, for the four shapes,
-                      shape_<shape>_final / _fond / _forme.webp (WebP with alpha)
+  tint.py             whitens the paper of the original models (numpy)
+  backgrounds/        full-page WebP images with alpha: orig_<model>_<beige|bleu>.webp (original square models) and
+                      shape_<shape>[_n]_<white|beige|bleu>.webp (round and rectangular models, 33 files)
   metadata.txt        plugin metadata (QGIS plugin repository)
 tests/                headless tests (builder, presets)
 dev/build_zip.py      builds dist/earthblockslayout-<version>.zip
@@ -30,6 +30,7 @@ install.ps1           copies the plugin into the QGIS 3 / QGIS 4 profiles (Windo
 
 - Overlay above the maps: opaque except inside the blocks. Frames in `presets.py` are slightly larger than the
   transparent openings; the overlay clips the rounded corners.
+- The paper of the original models is whitened on the fly (`tint.py`) and stored inside the layout (`base64:` path).
 - Overlays are lossy WebP (quality 86, full alpha); the original PNGs were 45 MB, over the 25 MB limit of
   plugins.qgis.org, and a 256-colour PNG showed visible banding in the glass sides.
 - **Qt5 / Qt6**: only `qgis.PyQt` imports, scoped enums (`Qt.AlignmentFlag.AlignHCenter`), `QAction` imported from

@@ -6,18 +6,15 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 ## [Unreleased]
 
 ### Added
-- **Round and rectangular models**, in 1, 2 and 3 blocks like the square ones (the square models are the original
-  ones): 1 / 2 / 3 round blocks, 1 / 2 / 3 rectangular blocks (landscape) and 1 / 2 / 3 rectangular blocks (portrait). Each comes as
-  the finished model (used as it is) plus its paper ("fond") and its glass shape ("forme") as separate images.
-- The model names say the shape: "1 bloc carré", "2 blocs ronds", "1 bloc rectangle"... The slider has no text next to
-  it any more, only the colour swatch.
-- The 2 and 3 block images are made by `dev/build_shapes.py` from the single block, with the same shadows and light.
-- **White paper** for every model, and it is the new default.
+- **Round and rectangular models**, each with its own finished image in white, beige and blue (corrected variants of
+  the original models, same effects, glow, shadows and texture): 1 to 4 round blocks, 1 to 4 rectangular blocks
+  (landscape) and 1 to 3 rectangular blocks (portrait). The square models are the original ones.
+- **White paper** for every model, and it is the new default (the original square models get a whitened beige paper).
 
 ### Changed
-- The colour list is replaced by a **background colour slider**: 1 white (default), 2 beige, 3 blue. Beige and blue
-  are the original colours of the models. White and, for the shapes, blue recolour only the paper; texture, shadow,
-  orange glow and glass shape are unchanged. The recoloured paper is stored inside the layout (no extra file).
+- The colour list is replaced by a **background colour slider**: 1 white (default), 2 beige, 3 blue, with only a
+  colour swatch next to it.
+- The model names say the shape: "1 bloc carré", "2 blocs ronds", "1 bloc rectangle (portrait)"...
 
 ## [0.8.0] - 2026-12-07
 
