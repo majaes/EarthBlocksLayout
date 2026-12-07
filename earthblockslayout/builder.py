@@ -116,11 +116,11 @@ def label_specs(preset, color, width, height, title, subtitle, credits, block_te
             if mode == "above":
                 spec.update(x=fx, y=fy - gap - line_h, w=fw, h=line_h, align="center", valign="bottom")
             elif fx + fw / 2.0 < width / 2.0:     # 2x2, left column: the text sits on the left of the block
-                room = min(0.2 * width, max(10.0, fx - 3.0 - 6.0))
-                spec.update(x=fx - 3.0 - room, y=fy, w=room, h=fh, align="right", valign="center")
+                room = min(0.2 * width, max(10.0, fx - 5.0 - 6.0))
+                spec.update(x=fx - 5.0 - room, y=fy, w=room, h=fh, align="right", valign="center")
             else:                                 # 2x2, right column: on the right of the block
-                room = min(0.2 * width, max(10.0, width - (fx + fw + 3.0) - 6.0))
-                spec.update(x=fx + fw + 3.0, y=fy, w=room, h=fh, align="left", valign="center")
+                room = min(0.2 * width, max(10.0, width - (fx + fw + 12.0) - 6.0))
+                spec.update(x=fx + fw + 12.0, y=fy, w=room, h=fh, align="left", valign="center")
             specs.append(spec)
     return specs
 
