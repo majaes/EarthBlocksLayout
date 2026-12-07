@@ -6,9 +6,12 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 ## [Unreleased]
 
 ### Added
-- Three **single-block shape models**, named like the original 1 block: circle, horizontal rectangle and vertical
-  rectangle (the square is the original 1 block). Each comes as
+- **Round and rectangular models**, in 1, 2 and 3 blocks like the square ones (the square models are the original
+  ones): 1 / 2 / 3 round blocks, 1 / 2 / 3 rectangular blocks (landscape) and 1 / 2 / 3 rectangular blocks (portrait). Each comes as
   the finished model (used as it is) plus its paper ("fond") and its glass shape ("forme") as separate images.
+- The model names say the shape: "1 bloc carré", "2 blocs ronds", "1 bloc rectangle"... The slider has no text next to
+  it any more, only the colour swatch.
+- The 2 and 3 block images are made by `dev/build_shapes.py` from the single block, with the same shadows and light.
 - **White paper** for every model, and it is the new default.
 
 ### Changed

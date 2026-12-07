@@ -219,10 +219,8 @@ class EarthBlocksPanel(QWidget):
         self.color_slider.setTickInterval(1)
         self.color_swatch = QLabel()
         self.color_swatch.setFixedSize(22, 16)
-        self.color_name = QLabel()
         colour_row.addWidget(self.color_slider, 1)
         colour_row.addWidget(self.color_swatch)
-        colour_row.addWidget(self.color_name)
         v.addLayout(colour_row)
         self._update_color_ui()
 
@@ -418,7 +416,8 @@ class EarthBlocksPanel(QWidget):
         pix = QPixmap(22, 16)
         pix.fill(SWATCHES[key])
         self.color_swatch.setPixmap(pix)
-        self.color_name.setText("%d/%d  %s" % (self.color_slider.value() + 1, len(presets.COLORS), tr(label)))
+        self.color_swatch.setToolTip(tr(label))
+        self.color_slider.setToolTip(tr(label))
 
     def _on_preset_changed(self, *_):
         self._schedule_preview()

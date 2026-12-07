@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 ANABA MANGA
 """The models of the plugin: the five original shapes (1, 2, 3, 3 portrait and 4 blocks), in beige and blue, and the
-three single-block shapes (circle, horizontal and vertical rectangle) whose paper colour can be changed.
+round and rectangular models (1, 2 and 3 blocks); every model has a white (default), a beige and a blue paper.
 
 Each model is a full-page image laid above the maps; the blocks are transparent windows in it. Frames are fractions
 of the page: (x1, y1, x2, y2), y measured from the TOP. They are a little larger than the transparent windows: the
@@ -41,40 +41,58 @@ PRESETS = {
     },
 }
 
-# The extra single-block shapes (the square one is the original 1 block). Each one comes as three images of the
+# The round and rectangular models (the square ones are the original models). Each one comes as three images of the
 # same size (the canvas `size`, in pixels):
-#   shape_<key>_final.webp   the finished model (paper + shadows + glass shape), used as it is for the default paper
-#   shape_<key>_fond.webp    the paper with texture, shadow and orange glow, and the exact opening of the shape
-#   shape_<key>_forme.webp   the glass shape alone, laid over the paper
-# White and blue only recolour the paper of the "fond" (see tint.py); texture, shadow, glow and glass are kept.
-# `window` is the transparent opening in pixels (x1, y1, x2, y2); the map frame is OUTSET px larger on each side, the
-# image clips it to the shape.
+#   shape_<key>_final.webp   the finished model (paper + shadows + glass shapes), used as it is for the beige paper
+#   shape_<key>_fond.webp    the paper with texture, shadows and orange glow, and the exact openings of the blocks
+#   shape_<key>_forme.webp   the glass shapes alone, laid over the paper
+# White and blue only recolour the paper of the "fond" (see tint.py); texture, shadows, glow and glass are kept.
+# `windows` are the transparent openings in pixels (x1, y1, x2, y2); the map frames are OUTSET px larger on each side,
+# the image clips them to the shape. The 2 and 3 block images are made by dev/build_shapes.py from the single block.
 OUTSET = 8
+_C, _H, _V = (2400, 1350), (2800, 1350), (2400, 2800)
 _SHAPES = {
-    "shape_circle": dict(key="circle", size=(2400, 1350), window=(788, 237, 1570, 1038), landscape=True, width=420.0),
-    "shape_rect_h": dict(key="rect_h", size=(2800, 1350), window=(455, 263, 2346, 1036), landscape=True, width=420.0),
-    "shape_rect_v": dict(key="rect_v", size=(2400, 2800), window=(823, 445, 1578, 2354), landscape=False, width=240.0),
+    "shape_circle": dict(key="circle", size=_C, landscape=True, width=420.0, windows=[(788, 237, 1570, 1038)]),
+    "shape_circle_2": dict(key="circle_2", size=_C, landscape=True, width=420.0,
+                           windows=[(436, 287, 1090, 957), (1311, 287, 1965, 957)]),
+    "shape_circle_3": dict(key="circle_3", size=_C, landscape=True, width=420.0,
+                           windows=[(340, 378, 808, 856), (978, 378, 1446, 856), (1614, 378, 2080, 856)]),
+    "shape_rect_h": dict(key="rect_h", size=_H, landscape=True, width=420.0, windows=[(455, 263, 2346, 1036)]),
+    "shape_rect_h_2": dict(key="rect_h_2", size=_H, landscape=True, width=420.0,
+                           windows=[(899, 175, 1901, 585), (899, 685, 1901, 1095)]),
+    "shape_rect_h_3": dict(key="rect_h_3", size=_H, landscape=True, width=420.0,
+                           windows=[(1045, 130, 1755, 420), (1045, 490, 1755, 780), (1045, 850, 1755, 1140)]),
+    "shape_rect_v": dict(key="rect_v", size=_V, landscape=False, width=240.0, windows=[(823, 445, 1578, 2354)]),
+    "shape_rect_v_2": dict(key="rect_v_2", size=_V, landscape=False, width=240.0,
+                           windows=[(432, 467, 1092, 2133), (1308, 467, 1968, 2133)]),
+    "shape_rect_v_3": dict(key="rect_v_3", size=_V, landscape=False, width=240.0,
+                           windows=[(245, 651, 759, 1949), (943, 651, 1457, 1949), (1641, 651, 2155, 1949)]),
 }
 for _name, _cfg in _SHAPES.items():
     _w, _h = _cfg["size"]
-    _x1, _y1, _x2, _y2 = _cfg["window"]
     PRESETS[_name] = {
         "shape": _cfg["key"], "landscape": _cfg["landscape"], "tintable": True,
         "aspect": (_w, _h), "base_width": _cfg["width"], "image_key": _cfg["key"],
-        "blocks": [(round((_x1 - OUTSET) / _w, 4), round((_y1 - OUTSET) / _h, 4),
-                    round((_x2 + OUTSET) / _w, 4), round((_y2 + OUTSET) / _h, 4))],
+        "blocks": [(round((x1 - OUTSET) / _w, 4), round((y1 - OUTSET) / _h, 4),
+                    round((x2 + OUTSET) / _w, 4), round((y2 + OUTSET) / _h, 4)) for x1, y1, x2, y2 in _cfg["windows"]],
     }
 
 # Display order and labels (English; French is in i18n)
 PRESET_LABELS = [
-    ("1_bloc", "1 block (landscape)"),
-    ("2_blocs", "2 blocks (landscape)"),
-    ("3_blocs", "3 blocks (landscape)"),
-    ("3_blocs_portrait", "3 blocks (portrait)"),
-    ("4_blocs", "4 blocks (landscape)"),
-    ("shape_circle", "1 block, circle (landscape)"),
-    ("shape_rect_h", "1 block, horizontal rectangle (landscape)"),
-    ("shape_rect_v", "1 block, vertical rectangle (portrait)"),
+    ("1_bloc", "1 square block (landscape)"),
+    ("2_blocs", "2 square blocks (landscape)"),
+    ("3_blocs", "3 square blocks (landscape)"),
+    ("3_blocs_portrait", "3 square blocks (portrait)"),
+    ("4_blocs", "4 square blocks (landscape)"),
+    ("shape_circle", "1 round block (landscape)"),
+    ("shape_circle_2", "2 round blocks (landscape)"),
+    ("shape_circle_3", "3 round blocks (landscape)"),
+    ("shape_rect_h", "1 rectangular block (landscape)"),
+    ("shape_rect_h_2", "2 rectangular blocks (landscape)"),
+    ("shape_rect_h_3", "3 rectangular blocks (landscape)"),
+    ("shape_rect_v", "1 rectangular block (portrait)"),
+    ("shape_rect_v_2", "2 rectangular blocks (portrait)"),
+    ("shape_rect_v_3", "3 rectangular blocks (portrait)"),
 ]
 
 # Paper colours, in the order of the slider (the first one is the default). White is made from the beige image.
