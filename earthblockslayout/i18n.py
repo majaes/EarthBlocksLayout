@@ -72,7 +72,8 @@ FR = {
     "Close": "Fermer",
     # models
     "Model": "Modèle",
-    "Colour": "Couleur",
+    "Background colour": "Couleur du fond",
+    "White": "Blanc",
     "Beige": "Beige",
     "Blue": "Bleu",
     "1 block (landscape)": "1 bloc (paysage)",
@@ -80,15 +81,10 @@ FR = {
     "3 blocks (landscape)": "3 blocs (paysage)",
     "3 blocks (portrait)": "3 blocs (portrait)",
     "4 blocks (landscape)": "4 blocs (paysage)",
-    "Square block (colour adjustable)": "Bloc carré (couleur réglable)",
-    "Circle block (colour adjustable)": "Bloc rond (couleur réglable)",
-    "Horizontal rectangle (colour adjustable)": "Rectangle horizontal (couleur réglable)",
-    "Vertical rectangle (colour adjustable)": "Rectangle vertical (couleur réglable)",
-    "Change the paper colour": "Changer la couleur du fond",
-    "Unchecked: the original beige paper. Checked: the slider changes the colour of the paper only; texture, "
-    "shadow, glow and glass shape are kept.":
-        "Décoché : le fond beige d'origine. Coché : le curseur change uniquement la couleur du fond ; texture, "
-        "ombre, lueur et forme en verre sont conservées.",
+    "Square block": "Bloc carré",
+    "Circle block": "Bloc rond",
+    "Horizontal rectangle": "Rectangle horizontal",
+    "Vertical rectangle": "Rectangle vertical",
     "The layout \"%s\" was already created by the plugin.": "La mise en page « %s » a déjà été créée par l'extension.",
     "A layout named \"%s\" already exists.": "Une mise en page nommée « %s » existe déjà.",
     "Overwrite it, or create a new layout?": "L'écraser, ou créer une nouvelle mise en page ?",

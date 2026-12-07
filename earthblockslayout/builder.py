@@ -21,18 +21,16 @@ MM = Qgis.LayoutUnit.Millimeters
 POINTS = Qgis.RenderUnit.Points
 CREATED_KEY = "earthblockslayout/created"
 
-TEXT_COLORS = {"beige": QColor(106, 41, 35), "bleu": QColor(35, 52, 82)}
+TEXT_COLORS = {"beige": QColor(106, 41, 35), "bleu": QColor(35, 52, 82), "white": QColor(58, 62, 70)}
 MAP_BACKGROUND = QColor(235, 235, 235)
 
 
 class BuildOptions(object):
     """Everything the builder needs. `layers_per_block[i]` is a list of QgsMapLayer, or None = visible layers.
-    `color` is the colour of the image (beige or blue), which also sets the colour of the texts. For the single-block
-    shapes `hue` (0-359) recolours the paper instead; None keeps the original beige."""
+    `color` is the paper colour (white, beige or blue), which also sets the colour of the texts."""
 
-    def __init__(self, preset="2_blocs", color="beige", name="EarthBlocks", title="", subtitle="", credits="",
-                 width_mm=None, margin_mm=0.0, extent=None, crs=None, layers_per_block=None, fill_frames=True,
-                 hue=None):
+    def __init__(self, preset="2_blocs", color="white", name="EarthBlocks", title="", subtitle="", credits="",
+                 width_mm=None, margin_mm=0.0, extent=None, crs=None, layers_per_block=None, fill_frames=True):
         self.preset = preset
         self.color = color
         self.name = name
@@ -45,7 +43,6 @@ class BuildOptions(object):
         self.crs = crs
         self.layers_per_block = layers_per_block or []
         self.fill_frames = fill_frames
-        self.hue = hue
 
 
 # ---- geometry shared by the layout and the panel preview ---------------------------------------------------------
@@ -74,20 +71,12 @@ def frame_extent(extent, frame_w, frame_h, fill=True):
     return QgsRectangle(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
 
 
-def active_hue(preset, hue):
-    """The hue to apply: only the single-block shapes can be recoloured."""
-    return hue if hue is not None and presets.is_tintable(preset) else None
-
-
-def label_specs(preset, color, width, height, title, subtitle, credits, hue=None):
+def label_specs(preset, color, width, height, title, subtitle, credits):
     """Title, subtitle and credits as plain dicts (text, x, y, w, h in mm, size in points, style, alignment, colour).
     Title and subtitle sit above the first row of blocks, whatever the preset."""
     cfg = presets.PRESETS[preset]
     scale = width / 487.68
     text_color = TEXT_COLORS.get(color, TEXT_COLORS["beige"])
-    if active_hue(preset, hue) is not None:
-        from . import tint
-        text_color = tint.text_color(hue)
     top = min(block[1] for block in cfg["blocks"]) * height
     pt_per_mm = 72.0 / 25.4
     title_h, sub_h = 0.42 * top, 0.34 * top
@@ -159,13 +148,15 @@ def _add_picture(layout, item_id, path, width, height):
     return picture
 
 
-def _tinted_fond_path(preset, hue):
-    """Picture path of the paper of a single-block shape recoloured with `hue` (stored inside the project)."""
+def _layer_path(path, recolor):
+    """The picture path of an overlay image: the file itself, or the recoloured paper stored inside the project."""
+    if recolor is None:
+        return path
     from . import tint
-    image = QImage(presets.shape_image_path(preset, "fond"))
+    image = QImage(path)
     if image.isNull():
-        raise ValueError("Cannot read %s (Qt WebP plugin missing?)" % presets.shape_image_path(preset, "fond"))
-    return tint.image_to_data_path(tint.tint_image(image, hue))
+        raise ValueError("Cannot read %s (Qt WebP plugin missing?)" % path)
+    return tint.image_to_data_path(tint.recolor_image(image, recolor))
 
 
 def build_layout(options, project=None, register=True):
@@ -175,12 +166,8 @@ def build_layout(options, project=None, register=True):
         raise ValueError("Unknown preset: %s" % options.preset)
     if options.color not in dict(presets.COLORS):
         raise ValueError("Unknown colour: %s" % options.color)
-    hue = active_hue(options.preset, options.hue)
-    if presets.is_tintable(options.preset):
-        needed = [presets.shape_image_path(options.preset, part) for part in (("final",) if hue is None else ("fond", "forme"))]
-    else:
-        needed = [presets.overlay_path(options.preset, options.color)]
-    for path in needed:
+    layers = presets.overlay_layers(options.preset, options.color)
+    for _item_id, path, _recolor in layers:
         if not os.path.isfile(path):
             raise FileNotFoundError(path)
 
@@ -220,15 +207,11 @@ def build_layout(options, project=None, register=True):
             item.setKeepLayerSet(True)
 
     # 2) the image above the maps (transparent windows)
-    if hue is not None:
-        layout.setCustomProperty("earthblockslayout/hue", hue)
-        _add_picture(layout, "Earth Blocks background", _tinted_fond_path(options.preset, hue), width, height)
-        _add_picture(layout, "Earth Blocks shape", needed[1], width, height)
-    else:
-        _add_picture(layout, "Earth Blocks overlay", needed[0], width, height)
+    for item_id, path, recolor in layers:
+        _add_picture(layout, item_id, _layer_path(path, recolor), width, height)
 
     # 3) texts
     for spec in label_specs(options.preset, options.color, width, height,
-                            options.title, options.subtitle, options.credits, hue):
+                            options.title, options.subtitle, options.credits):
         _add_label(layout, spec)
     return layout

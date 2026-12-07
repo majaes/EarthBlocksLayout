@@ -45,7 +45,7 @@ PRESETS = {
 #   shape_<key>_final.webp   the finished model (paper + shadows + glass shape), used as it is for the default paper
 #   shape_<key>_fond.webp    the paper with texture, shadow and orange glow, and the exact opening of the shape
 #   shape_<key>_forme.webp   the glass shape alone, laid over the paper
-# Changing the hue only recolours the paper of the "fond" (see tint.py); texture, shadow, glow and glass are kept.
+# White and blue only recolour the paper of the "fond" (see tint.py); texture, shadow, glow and glass are kept.
 # `window` is the transparent opening in pixels (x1, y1, x2, y2); the map frame is OUTSET px larger on each side, the
 # image clips it to the shape.
 OUTSET = 8
@@ -72,24 +72,38 @@ PRESET_LABELS = [
     ("3_blocs", "3 blocks (landscape)"),
     ("3_blocs_portrait", "3 blocks (portrait)"),
     ("4_blocs", "4 blocks (landscape)"),
-    ("shape_square", "Square block (colour adjustable)"),
-    ("shape_circle", "Circle block (colour adjustable)"),
-    ("shape_rect_h", "Horizontal rectangle (colour adjustable)"),
-    ("shape_rect_v", "Vertical rectangle (colour adjustable)"),
+    ("shape_square", "Square block"),
+    ("shape_circle", "Circle block"),
+    ("shape_rect_h", "Horizontal rectangle"),
+    ("shape_rect_v", "Vertical rectangle"),
 ]
 
-COLORS = [("beige", "Beige"), ("bleu", "Blue")]
+# Paper colours, in the order of the slider (the first one is the default). White is made from the beige image.
+COLORS = [("white", "White"), ("beige", "Beige"), ("bleu", "Blue")]
 
 BACKGROUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backgrounds")
 
 
 def overlay_path(preset, color="beige"):
-    """Full-page image of a model in a colour."""
+    """Full-page image of an original model, in beige or blue."""
     return os.path.join(BACKGROUND_DIR, "orig_%s_%s.webp" % (preset, color))
 
 
+def overlay_layers(preset, color="white"):
+    """Pictures to stack above the maps, bottom first: [(item id, image path, recolor)], `recolor` being None (use the
+    file as it is), "white" or "bleu" (recolour the paper, see tint.py)."""
+    if is_tintable(preset):
+        if color == "beige":
+            return [("Earth Blocks overlay", shape_image_path(preset, "final"), None)]
+        return [("Earth Blocks background", shape_image_path(preset, "fond"), color),
+                ("Earth Blocks shape", shape_image_path(preset, "forme"), None)]
+    if color == "white":
+        return [("Earth Blocks overlay", overlay_path(preset, "beige"), "white")]
+    return [("Earth Blocks overlay", overlay_path(preset, color), None)]
+
+
 def is_tintable(preset):
-    """True for the single-block shapes, whose paper colour is chosen with the hue slider instead of beige / blue."""
+    """True for the single-block shapes (paper and glass shape are separate images)."""
     return bool(PRESETS[preset].get("tintable"))
 
 

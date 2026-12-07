@@ -99,14 +99,14 @@ class LayoutPreview(QObject):
             self._images[key] = reader.read()
         return self._images[key]
 
-    def _tinted(self, path, size, hue):
-        key = (path, size.width(), size.height(), hue)
+    def _layer(self, path, size, recolor):
+        if recolor is None:
+            return self._scaled(path, size)
+        key = (path, size.width(), size.height(), recolor)
         if key not in self._images:
-            if len(self._images) > 80:   # dragging the hue slider makes many images
-                self._images.clear()
             from . import tint
             image = self._scaled(path, size)
-            self._images[key] = tint.tint_image(image, hue) if not image.isNull() else image
+            self._images[key] = tint.recolor_image(image, recolor) if not image.isNull() else image
         return self._images[key]
 
     def _compose(self, options, size, ratio, width, height, frames):
@@ -124,21 +124,14 @@ class LayoutPreview(QObject):
             else:
                 painter.fillRect(target, builder.MAP_BACKGROUND)
 
-        hue = builder.active_hue(options.preset, options.hue)
-        if presets.is_tintable(options.preset):
-            if hue is None:
-                layers = [self._scaled(presets.shape_image_path(options.preset, "final"), size)]
-            else:
-                layers = [self._tinted(presets.shape_image_path(options.preset, "fond"), size, hue),
-                          self._scaled(presets.shape_image_path(options.preset, "forme"), size)]
-        else:
-            layers = [self._scaled(presets.overlay_path(options.preset, options.color), size)]
+        layers = [self._layer(path, size, recolor)
+                  for _item_id, path, recolor in presets.overlay_layers(options.preset, options.color)]
         for overlay in layers:
             if overlay is not None and not overlay.isNull():
                 painter.drawImage(0, 0, overlay)
 
         for spec in builder.label_specs(options.preset, options.color, width, height,
-                                        options.title, options.subtitle, options.credits, hue):
+                                        options.title, options.subtitle, options.credits):
             if not spec["text"]:
                 continue
             font = QFont()

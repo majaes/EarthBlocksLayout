@@ -1,33 +1,24 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 ANABA MANGA
-"""Recolours the paper of a single-block shape ("fond" image) with a hue slider.
+"""Recolours the paper of a model image: white (every model) or blue (the single-block shapes, whose original image
+is beige).
 
-Only the paper changes colour: every pixel is multiplied by the ratio between the wanted paper colour and the original
-beige, so the texture, the grain and the shadows (which are darker paper) are kept. The orange glow under the block is
-saturated, so it is left out by a saturation mask, and the alpha channel (the opening of the shape) is untouched.
-The glass shape is a separate image and is never recoloured."""
+Only the paper changes colour; texture, grain and shadows (darker paper) are kept. The orange glow under the blocks is
+saturated, so a saturation mask leaves it alone, and the alpha channel (the openings) is untouched. The glass of the
+single-block shapes is a separate image that is never recoloured."""
 
 import base64
 
 import numpy as np
 from qgis.PyQt.QtCore import QBuffer, QByteArray, QIODevice
-from qgis.PyQt.QtGui import QColor, QImage
+from qgis.PyQt.QtGui import QImage
 
-PAPER = np.array([233.0, 223.0, 208.0], dtype=np.float32) / 255.0   # original beige paper
-DEFAULT_HUE = 36            # hue of the original paper
-SATURATION = 0.30           # saturation of the recoloured paper (the original beige is much paler)
-SAT_FROM, SAT_TO = 0.20, 0.38   # pixels more saturated than this are glow, not paper
-
-
-def paper_color(hue):
-    """The paper colour for a hue (0-359), as QColor. Same lightness as the original beige."""
-    return QColor.fromHsvF((hue % 360) / 360.0, SATURATION, float(PAPER.max()))
-
-
-def text_color(hue):
-    """Dark colour of the same hue, for the title, subtitle and credits."""
-    return QColor.fromHsvF((hue % 360) / 360.0, 0.75, 0.34)
+PAPER = np.array([233.0, 223.0, 208.0], dtype=np.float32) / 255.0    # beige paper of the single-block shapes
+BLUE = np.array([205.0, 213.0, 232.0], dtype=np.float32) / 255.0     # blue paper of the original models
+WHITE_GAIN = 1.10           # the grey of the beige paper is lifted to white
+SAT_BLUE = (0.20, 0.38)     # pixels more saturated than this are glow, not paper
+SAT_WHITE = (0.32, 0.62)    # white also neutralises the brownish shadows of the original models; the glow stays
 
 
 def _to_array(image):
@@ -44,25 +35,34 @@ def _to_image(array):
     return QImage(array.data, w, h, w * 4, QImage.Format.Format_RGBA8888).copy()
 
 
-def tint_array(rgba, hue):
-    """`rgba`: uint8 array (h, w, 4), straight alpha. Returns the recoloured copy."""
-    c = paper_color(hue)
-    target = np.array([c.redF(), c.greenF(), c.blueF()], dtype=np.float32)
-    ratio = target / PAPER
-    rgb = rgba[..., :3].astype(np.float32) / 255.0
+def _paper_weight(rgb, limits):
+    """1 on the paper, 0 on the saturated glow, smooth in between."""
+    lo, hi = limits
     mx, mn = rgb.max(axis=-1), rgb.min(axis=-1)
     sat = (mx - mn) / np.maximum(mx, 1e-4)
-    t = np.clip((sat - SAT_FROM) / (SAT_TO - SAT_FROM), 0.0, 1.0)
-    weight = 1.0 - t * t * (3.0 - 2.0 * t)                     # 1 on paper, 0 on the glow
-    out = np.clip(rgb * (1.0 + weight[..., None] * (ratio - 1.0)), 0.0, 1.0)
+    t = np.clip((sat - lo) / (hi - lo), 0.0, 1.0)
+    return 1.0 - t * t * (3.0 - 2.0 * t)
+
+
+def recolor_array(rgba, mode):
+    """`rgba`: uint8 array (h, w, 4), straight alpha, beige paper. `mode`: "white" or "bleu". Returns a copy."""
+    rgb = rgba[..., :3].astype(np.float32) / 255.0
+    weight = _paper_weight(rgb, SAT_WHITE if mode == "white" else SAT_BLUE)[..., None]
+    if mode == "white":
+        grey = np.minimum(rgb.mean(axis=-1, keepdims=True) * WHITE_GAIN, 1.0)
+        out = rgb + weight * (grey - rgb)
+    elif mode == "bleu":
+        out = rgb * (1.0 + weight * (BLUE / PAPER - 1.0))
+    else:
+        raise ValueError("Unknown paper colour: %s" % mode)
     result = rgba.copy()
-    result[..., :3] = np.rint(out * 255.0).astype(np.uint8)
+    result[..., :3] = np.rint(np.clip(out, 0.0, 1.0) * 255.0).astype(np.uint8)
     return result
 
 
-def tint_image(image, hue):
-    """Recoloured copy of a QImage (the "fond" image, at any size)."""
-    return _to_image(tint_array(_to_array(image), hue))
+def recolor_image(image, mode):
+    """Recoloured copy of a QImage (any size)."""
+    return _to_image(recolor_array(_to_array(image), mode))
 
 
 def image_to_data_path(image, quality=92):
