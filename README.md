@@ -17,28 +17,17 @@ Every map stays a normal layout map, so extent, scale and layers remain editable
 
 ## Screenshots
 
-**Layouts built by the plugin** (synthetic terrain, for illustration):
+**The three border types**, chosen first (same preset, same terrain; the example terrain is synthetic):
 
-| 2 blocks, beige | 4 blocks, blue |
-|---|---|
-| ![2 blocks, beige](docs/images/layout_2_blocs_beige.png) | ![4 blocks, blue](docs/images/layout_4_blocs_bleu.png) |
+| Translucent border | Solid border | Original border |
+|---|---|---|
+| ![Translucent](docs/images/border_translucent.png) | ![Solid](docs/images/border_solid.png) | ![Original](docs/images/border_original.png) |
 
-**The two border types**, available on every shape (translucent glass edge, solid frame):
+**Other shapes**, with the background removed (blocks only, shown here on a blue background) and a portrait preset:
 
-| Translucent border | Solid border |
-|---|---|
-| ![Translucent](docs/images/border_translucent.png) | ![Solid](docs/images/border_solid.png) |
-
-**Rectangular, mixed and circular presets**, here with the background removed (blocks only, shown on a blue
-background):
-
-| Rectangles + circles | 3 circles |
-|---|---|
-| ![Mixed](docs/images/layout_mix_nobg.png) | ![Circles](docs/images/layout_cercles_nobg.png) |
-
-The **portrait** preset (3 blocks):
-
-![3 blocks portrait](docs/images/layout_3_blocs_portrait_beige.png)
+| Rectangles + circles | 3 circles | Portrait, 3 blocks |
+|---|---|---|
+| ![Mixed](docs/images/layout_mix_nobg.png) | ![Circles](docs/images/layout_cercles_nobg.png) | ![Portrait](docs/images/layout_portrait.png) |
 
 **The docked panel** (English / French toggle at the top) and the **About** tab:
 

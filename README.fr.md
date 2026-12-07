@@ -18,29 +18,19 @@ que chaque carte apparaît à travers, avec des coins arrondis. Chaque carte res
 
 ## Captures d'écran
 
-**Mises en page créées par l'extension** (terrain synthétique, à titre d'illustration) :
+**Les trois types de bordure**, à choisir d'abord (même modèle, même terrain ; le terrain d'exemple est synthétique) :
 
-| 2 blocs, beige | 4 blocs, bleu |
-|---|---|
-| ![2 blocs, beige](docs/images/layout_2_blocs_beige.png) | ![4 blocs, bleu](docs/images/layout_4_blocs_bleu.png) |
+| Bordure translucide | Bordure solide | Bordure d'origine |
+|---|---|---|
+| ![Translucide](docs/images/border_translucent.png) | ![Solide](docs/images/border_solid.png) | ![Origine](docs/images/border_original.png) |
 
-**Les deux types de bordure**, disponibles sur chaque forme (bord de verre translucide, cadre solide) :
+**Autres formes**, sans arrière-plan (seulement les blocs, affichés ici sur fond bleu), et un modèle portrait :
 
-| Bordure translucide | Bordure solide |
-|---|---|
-| ![Translucide](docs/images/border_translucent.png) | ![Solide](docs/images/border_solid.png) |
+| Rectangles + cercles | 3 cercles | Portrait, 3 blocs |
+|---|---|---|
+| ![Mixte](docs/images/layout_mix_nobg.png) | ![Cercles](docs/images/layout_cercles_nobg.png) | ![Portrait](docs/images/layout_portrait.png) |
 
-**Modèles rectangulaires, mixtes et circulaires**, ici sans arrière-plan (seulement les blocs, affichés sur fond bleu) :
-
-| Rectangles + cercles | 3 cercles |
-|---|---|
-| ![Mixte](docs/images/layout_mix_nobg.png) | ![Cercles](docs/images/layout_cercles_nobg.png) |
-
-Le modèle **portrait** (3 blocs) :
-
-![3 blocs portrait](docs/images/layout_3_blocs_portrait_beige.png)
-
-**Le panneau ancré** (bascule français / anglais en haut) :
+**Le panneau ancré** (bascule français / anglais en haut) et l'onglet **À propos** :
 
 | Paramètres | À propos (EN) |
 |---|---|
