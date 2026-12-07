@@ -9,14 +9,13 @@ earthblockslayout/    the plugin (what gets installed)
   __init__.py         classFactory
   plugin.py           toolbar button + Plugins-menu entry, docked panel (QgsDockWidget)
   dialog.py           the panel: Settings / Log / About tabs, preview, layers per block
-  builder.py          builds the print layout (maps, overlay, labels)
-  presets.py          block geometry of each preset, background image paths, page sizes
+  builder.py          builds the print layout (maps, image above them, labels)
+  presets.py          the five models: frames of the blocks, image paths, page sizes
   updates.py          optional anbmng.com plugin repository registration (QgsSettings only)
   about.py            About tab content (HTML, EN/FR)
   i18n.py             English/French strings, EN/FR switch and listeners
   log.py              QGIS message log + panel Log tab
-  backgrounds/        blocks-only overlays bg_<preset>_<colour>_<translucent|solid>.webp, paper_<colour>_<format>.webp
-                      and the full-page images of the first version orig_<preset>_<colour>.webp (original border)
+  backgrounds/        the full-page images orig_<model>_<colour>.webp (WebP with alpha, 10 files)
   metadata.txt        plugin metadata (QGIS plugin repository)
 tests/                headless tests (builder, presets)
 dev/build_zip.py      builds dist/earthblockslayout-<version>.zip
@@ -29,7 +28,7 @@ install.ps1           copies the plugin into the QGIS 3 / QGIS 4 profiles (Windo
 
 - Overlay above the maps: opaque except inside the blocks. Frames in `presets.py` are slightly larger than the
   transparent openings; the overlay clips the rounded corners.
-- Overlays are lossy WebP (quality 95, full alpha); the original PNGs were 45 MB, over the 25 MB limit of
+- Overlays are lossy WebP (quality 86, full alpha); the original PNGs were 45 MB, over the 25 MB limit of
   plugins.qgis.org, and a 256-colour PNG showed visible banding in the glass sides.
 - **Qt5 / Qt6**: only `qgis.PyQt` imports, scoped enums (`Qt.AlignmentFlag.AlignHCenter`), `QAction` imported from
   `QtGui` when available, `exec()` instead of `exec_()`.

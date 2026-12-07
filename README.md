@@ -1,33 +1,31 @@
 # Earth Blocks Layout
 
 **Build "Earth Blocks" print layouts in QGIS** — your maps inside rounded, glass-like blocks lying on a textured sheet
-of paper, in one click, with a live preview of the chosen preset.
+of paper, in one click, with a live preview of the chosen model.
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![License: GPL v3+](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.7.0-orange)
+![Version](https://img.shields.io/badge/version-0.8.0-orange)
 ![Languages: EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[Version française](README.fr.md)*
 
 Earth Blocks Layout creates ready-to-use QGIS print layouts in which your maps appear inside rounded blocks that
-look like thick glass tiles resting on paper. A transparent overlay image (paper, shadows, reflections) is placed
-**above** the maps: it is opaque everywhere except inside the blocks, so each map shows through with rounded corners.
-Every map stays a normal layout map, so extent, scale and layers remain editable in the Layout Designer.
+look like thick glass tiles resting on paper. A full-page image (paper, shadows, reflections) is placed **above** the
+maps: it is opaque everywhere except inside the blocks, so each map shows through with rounded corners. Every map
+stays a normal layout map, so extent, scale and layers remain editable in the Layout Designer.
 
 ## Screenshots
 
-**The three border types**, chosen first (same preset, same terrain; the example terrain is synthetic):
+**The five models** (the example terrain is synthetic):
 
-| Translucent border | Solid border | Original border |
+| 1 block | 2 blocks | 3 blocks |
 |---|---|---|
-| ![Translucent](docs/images/border_translucent.png) | ![Solid](docs/images/border_solid.png) | ![Original](docs/images/border_original.png) |
+| ![1 block](docs/images/model_1_bloc.png) | ![2 blocks](docs/images/model_2_blocs.png) | ![3 blocks](docs/images/model_3_blocs.png) |
 
-**Other shapes**, with the background removed (blocks only, shown here on a blue background) and a portrait preset:
-
-| Rectangles + circles | 3 circles | Portrait, 3 blocks |
-|---|---|---|
-| ![Mixed](docs/images/layout_mix_nobg.png) | ![Circles](docs/images/layout_cercles_nobg.png) | ![Portrait](docs/images/layout_portrait.png) |
+| 4 blocks (blue) | 3 blocks, portrait |
+|---|---|
+| ![4 blocks](docs/images/model_4_blocs.png) | ![3 blocks portrait](docs/images/model_3_blocs_portrait.png) |
 
 **The docked panel** (English / French toggle at the top) and the **About** tab:
 
@@ -39,21 +37,15 @@ Every map stays a normal layout map, so extent, scale and layers remain editable
 
 - **Docked panel** on the right of the QGIS window, opened from the toolbar button or from *Plugins ▸ Earth Blocks
   Layout*. It also opens once right after installation.
-- **Three border types**, chosen first: a **translucent** glass edge or a **solid** frame on every shape, and the
-  **original** border (the very first shapes: five square presets, beige and blue).
-- **Light and shadow**: soft cast shadows on every shape, with a **circular dial** for the direction of the light.
-- **18 presets**: square blocks (1, 2, 3, 3 portrait, 4), horizontal or vertical rectangles (1, 2, 4), rectangles mixed
-  with squares or circles, and circles (1, 2, 3), in **beige**, **blue**, **slate**, **sage** or **pearl**.
-- **Live preview** of the future layout: your maps with the chosen layers, the preset, the colour and the texts.
-- **Remove the background** to keep only the block(s) on a transparent page.
+- **Five models**: 1 block, 2 blocks, 3 blocks, 3 blocks portrait and 4 blocks, in **beige** or **blue**.
+- **Live preview** of the future layout: your maps with the chosen layers, the model, the colour and the texts.
 - **Overwrite or create new** when a layout of the plugin already exists in the project.
-- **Texts**: title, subtitle and credits, placed above the blocks whatever the preset.
+- **Texts**: title, subtitle and credits, placed above the blocks.
 - **Layers per block**: every block shows all visible layers of the project, or a chosen subset (one tab per block).
   The lists follow the project when layers are added or removed.
 - **Maps start on the current canvas extent**, cropped to fill each block (option in *Advanced*); each one is a normal
   layout map to adjust in the Layout Designer.
-- **Advanced**: layout name (an existing layout of the same name is replaced after confirmation), page width, extra
-  margin around each map frame.
+- **Advanced**: layout name, page width, extra margin around each map frame.
 - **Log tab** (save / copy / clear) and a **Reset** button.
 - **Bilingual interface** (English, French) with a toggle in the panel; the choice is remembered.
 - **Follows the QGIS theme**: native QGIS widgets and theme icons only.
@@ -65,7 +57,7 @@ Every map stays a normal layout map, so extent, scale and layers remain editable
 | Component | Version |
 |---|---|
 | QGIS | 3.44 or later (LTR, Qt5), 4.x (Qt6) |
-| Qt WebP image plugin | bundled with QGIS (overlay images are WebP) |
+| Qt WebP image plugin | bundled with QGIS (the images are WebP) |
 | Python | bundled with QGIS (no extra installation, no extra library) |
 | Tested on | QGIS 3.44.15 and 4.0.1, Windows 11 |
 
@@ -88,7 +80,7 @@ the `ANB MNG` repository (`https://anbmng.com/plugins.xml`) to the plugin manage
 
 1. Open your project (DEM, hillshade, palette…) and frame the view in the main canvas.
 2. Open the panel: toolbar button, or *Plugins ▸ Earth Blocks Layout*.
-3. Choose the **border type** (translucent or solid), then the **preset** and the **colour theme**; type the title, subtitle and credits.
+3. Choose the **model** and the **colour**; type the title, subtitle and credits.
 4. Optionally, in *Layers shown in each block*, pick the layers of each block (otherwise all visible layers are shown).
 5. Click **Create layout**: the layout opens in the Layout Designer.
 6. Select a block and adjust its extent, scale or layers in *Item Properties*; export as usual.

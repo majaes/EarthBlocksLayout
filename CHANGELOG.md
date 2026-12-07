@@ -5,6 +5,15 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-07
+
+### Changed
+- Only the **original models** remain: 1, 2, 3, 3 portrait and 4 blocks, in beige or blue. The models added in
+  0.2.0 to 0.7.0 (rectangles, circles, mixed shapes, themes, translucent and solid borders, shadows with a light
+  dial, transparent background) are removed, and so are their images. Use the tag `v0.7.0` to get them back.
+- The panel keeps its live preview, the layers per block, the overwrite / create new choice, the texts, the log and
+  the English / French interface.
+
 ## [0.7.0] - 2026-12-07
 
 ### Added

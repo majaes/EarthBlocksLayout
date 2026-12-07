@@ -6,37 +6,17 @@
   "description": {
     "en": {
       "intro": [
-        "Earth Blocks Layout builds ready-to-use QGIS print layouts in which your maps appear inside rounded, glass-like blocks lying on a sheet of paper. A transparent overlay image is placed above the maps, so each map shows through the blocks; every map stays a normal layout map."
+        "Earth Blocks Layout builds ready-to-use QGIS print layouts in which your maps appear inside rounded, glass-like blocks lying on a sheet of paper. A full-page image with transparent windows is placed above the maps; every map stays a normal layout map."
       ],
       "features_title": "Features",
       "features": [
         {
-          "title": "Two border types",
-          "text": "a translucent glass edge or a solid frame, on every shape; choose the border first, then the preset."
-        },
-        {
-          "title": "Light and shadow",
-          "text": "soft cast shadows on every shape; a circular dial sets the direction of the light."
-        },
-        {
-          "title": "18 presets",
-          "text": "square, rectangular (horizontal or vertical), circular and mixed blocks, from 1 to 4 blocks."
-        },
-        {
-          "title": "Five colour themes",
-          "text": "beige, blue, slate, sage and pearl."
+          "title": "Five models",
+          "text": "1, 2, 3, 3 portrait and 4 blocks, in beige or blue."
         },
         {
           "title": "Live preview",
-          "text": "shows your maps, layers, texts, preset and colour as they will appear in the layout."
-        },
-        {
-          "title": "Maps fill the blocks",
-          "text": "the canvas extent is cropped to the shape of each block (option)."
-        },
-        {
-          "title": "Transparent background",
-          "text": "remove the paper and keep only the block(s) to export with a transparent background."
+          "text": "shows your maps, layers, texts and model as they will appear in the layout."
         },
         {
           "title": "Texts",
@@ -45,6 +25,10 @@
         {
           "title": "Layers per block",
           "text": "all visible layers of the project, or a chosen subset."
+        },
+        {
+          "title": "Maps that fill the blocks",
+          "text": "the canvas extent is cropped to the shape of each block (option)."
         },
         {
           "title": "Overwrite or create new",
@@ -63,37 +47,17 @@
     },
     "fr": {
       "intro": [
-        "Earth Blocks Layout crée des mises en page QGIS prêtes à l'emploi où vos cartes apparaissent dans des blocs arrondis façon verre, posés sur une feuille de papier. Une image transparente est posée par-dessus les cartes, qui apparaissent à travers les blocs ; chaque carte reste une carte de mise en page normale."
+        "Earth Blocks Layout crée des mises en page QGIS prêtes à l'emploi où vos cartes apparaissent dans des blocs arrondis façon verre, posés sur une feuille de papier. Une image pleine page aux fenêtres transparentes est posée par-dessus les cartes ; chaque carte reste une carte de mise en page normale."
       ],
       "features_title": "Fonctionnalités",
       "features": [
         {
-          "title": "Deux types de bordure",
-          "text": "un bord de verre translucide ou un cadre solide, sur chaque forme ; choisissez d'abord la bordure, puis le modèle."
-        },
-        {
-          "title": "Lumière et ombre",
-          "text": "ombres portées douces sur chaque forme ; un bouton circulaire règle la direction de la lumière."
-        },
-        {
-          "title": "18 modèles",
-          "text": "blocs carrés, rectangulaires (horizontaux ou verticaux), circulaires et mixtes, de 1 à 4 blocs."
-        },
-        {
-          "title": "Cinq thèmes de couleur",
-          "text": "beige, bleu, ardoise, sauge et perle."
+          "title": "Cinq modèles",
+          "text": "1, 2, 3, 3 portrait et 4 blocs, en beige ou bleu."
         },
         {
           "title": "Aperçu en direct",
-          "text": "montre vos cartes, couches, textes, modèle et couleur tels qu'ils apparaîtront dans la mise en page."
-        },
-        {
-          "title": "Cartes qui remplissent les blocs",
-          "text": "l'étendue du canevas est recadrée à la forme de chaque bloc (option)."
-        },
-        {
-          "title": "Fond transparent",
-          "text": "retirez le papier et gardez seulement le ou les blocs pour exporter avec un fond transparent."
+          "text": "montre vos cartes, couches, textes et modèle tels qu'ils apparaîtront dans la mise en page."
         },
         {
           "title": "Textes",
@@ -102,6 +66,10 @@
         {
           "title": "Couches par bloc",
           "text": "toutes les couches visibles du projet, ou une sélection."
+        },
+        {
+          "title": "Cartes qui remplissent les blocs",
+          "text": "l'étendue du canevas est recadrée à la forme de chaque bloc (option)."
         },
         {
           "title": "Écraser ou créer",
@@ -158,10 +126,6 @@
         "a": "No layer is modified. It only adds a print layout to your project, which is saved with it. A layout with the same name is replaced after confirmation."
       },
       {
-        "q": "How do I get a 3D look?",
-        "a": "Put the DEM hillshade above the colour palette with the Multiply blend mode, at 40-60 % opacity."
-      },
-      {
         "q": "Where does the Earth Blocks style come from, and is the plugin free?",
         "a": "The look is inspired by the ArcGIS Pro project Earth Blocks by John Nelson; this plugin is an independent implementation, not affiliated with him or Esri. It is free software under the GNU GPL v3 or later."
       },
@@ -170,32 +134,16 @@
         "a": "Tick \"Updates from anbmng.com\" in the About tab: QGIS then reports new versions itself."
       },
       {
-        "q": "How do I get only the block(s), without the paper?",
-        "a": "Tick \"Remove the background (keep only the blocks)\" in the panel. The page becomes transparent and each map is clipped to its block, so you can export a PNG with a transparent background."
-      },
-      {
         "q": "What happens if I create a layout again?",
         "a": "If the project already contains a layout made by the plugin, you can overwrite it or create a new one (named \"EarthBlocks 2\", \"EarthBlocks 3\"...)."
-      },
-      {
-        "q": "Which block shapes are available?",
-        "a": "Squares, horizontal and vertical rectangles, circles, and mixed presets (rectangles with squares or circles), with 1 to 4 blocks."
       },
       {
         "q": "Why is my map cropped in the blocks?",
         "a": "By default each map fills its block, so the canvas extent is cropped to the block shape. Untick \"Fill each frame with the map\" in Advanced to keep the whole canvas extent."
       },
       {
-        "q": "What is the difference between the translucent and the solid border?",
-        "a": "The translucent border is a thick glass edge through which the map shows; the solid border is an opaque frame around the map. Pick the border type first, then the preset: every shape exists in both."
-      },
-      {
-        "q": "How do I change the direction of the shadow?",
-        "a": "Turn the circular dial under \"Cast a shadow\": it sets where the light comes from, and the shadow falls on the opposite side. Untick the box to remove the shadow."
-      },
-      {
-        "q": "What is the Original border?",
-        "a": "The very first shapes of the plugin: the five square presets in beige and blue, as full-page images that carry their own paper and shadow. The shadow options and the background option do not apply to them."
+        "q": "Which models are available?",
+        "a": "Five models: 1, 2, 3, 3 portrait and 4 blocks, in beige or blue."
       }
     ],
     "fr": [
@@ -236,10 +184,6 @@
         "a": "Aucune couche n'est modifiée. Elle ajoute seulement une mise en page au projet, enregistrée avec lui. Une mise en page du même nom est remplacée après confirmation."
       },
       {
-        "q": "Comment obtenir un effet 3D ?",
-        "a": "Placez l'ombrage du MNT au-dessus de la palette de couleurs en mode de fusion « Produit », avec 40 à 60 % d'opacité."
-      },
-      {
         "q": "D'où vient le style Earth Blocks, et l'extension est-elle libre ?",
         "a": "Le style s'inspire du projet ArcGIS Pro Earth Blocks de John Nelson ; l'extension est une implémentation indépendante, sans affiliation avec lui ni Esri. C'est un logiciel libre sous licence GNU GPL v3 ou ultérieure."
       },
@@ -248,32 +192,16 @@
         "a": "Cochez « Mises à jour depuis anbmng.com » dans l'onglet À propos : QGIS signale alors lui-même les nouvelles versions."
       },
       {
-        "q": "Comment garder seulement le ou les blocs, sans le papier ?",
-        "a": "Cochez « Retirer l'arrière-plan (garder seulement les blocs) » dans le panneau. La page devient transparente et chaque carte est découpée à la forme de son bloc : vous pouvez exporter un PNG à fond transparent."
-      },
-      {
         "q": "Que se passe-t-il si je crée une mise en page de nouveau ?",
         "a": "Si le projet contient déjà une mise en page créée par l'extension, vous pouvez l'écraser ou en créer une nouvelle (nommée « EarthBlocks 2 », « EarthBlocks 3 »...)."
-      },
-      {
-        "q": "Quelles formes de blocs existent ?",
-        "a": "Carrés, rectangles horizontaux et verticaux, cercles, et modèles mixtes (rectangles avec carrés ou cercles), de 1 à 4 blocs."
       },
       {
         "q": "Pourquoi ma carte est-elle recadrée dans les blocs ?",
         "a": "Par défaut, chaque carte remplit son bloc : l'étendue du canevas est recadrée à la forme du bloc. Décochez « Remplir chaque cadre avec la carte » dans Avancé pour garder toute l'étendue du canevas."
       },
       {
-        "q": "Quelle différence entre la bordure translucide et la bordure solide ?",
-        "a": "La bordure translucide est un bord de verre épais à travers lequel la carte apparaît ; la bordure solide est un cadre opaque autour de la carte. Choisissez d'abord le type de bordure, puis le modèle : chaque forme existe dans les deux."
-      },
-      {
-        "q": "Comment changer la direction de l'ombre ?",
-        "a": "Tournez le bouton circulaire sous « Projeter une ombre » : il règle d'où vient la lumière, et l'ombre tombe du côté opposé. Décochez la case pour supprimer l'ombre."
-      },
-      {
-        "q": "Qu'est-ce que la bordure d'origine ?",
-        "a": "Les toutes premières formes de l'extension : les cinq modèles carrés en beige et bleu, sous forme d'images pleine page qui portent leur propre papier et leur ombre. Les options d'ombre et de fond ne s'appliquent pas à elles."
+        "q": "Quels modèles sont disponibles ?",
+        "a": "Cinq modèles : 1, 2, 3, 3 portrait et 4 blocs, en beige ou bleu."
       }
     ]
   },
@@ -290,6 +218,10 @@
     ]
   },
   "releases": {
+    "0.8.0": {
+      "en": "Only the original models remain.",
+      "fr": "Seuls les modèles d'origine sont conservés."
+    },
     "0.7.0": {
       "en": "The first shapes are back: Original border.",
       "fr": "Les toutes premières formes reviennent : bordure d'origine."

@@ -5,30 +5,28 @@ sur une feuille de papier texturée, en un clic, avec un aperçu en direct du mo
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![Licence : GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.7.0-orange)
+![Version](https://img.shields.io/badge/version-0.8.0-orange)
 ![Langues : EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[English version](README.md)*
 
 Earth Blocks Layout crée des mises en page QGIS prêtes à l'emploi dans lesquelles vos cartes apparaissent dans des
-blocs arrondis qui ressemblent à de grosses tuiles de verre posées sur du papier. Une image de fond transparente
-(papier, ombres, reflets) est posée **par-dessus** les cartes : elle est opaque partout sauf dans les blocs, si bien
-que chaque carte apparaît à travers, avec des coins arrondis. Chaque carte reste une carte de mise en page normale :
-étendue, échelle et couches restent modifiables dans le Gestionnaire de mises en page.
+blocs arrondis qui ressemblent à de grosses tuiles de verre posées sur du papier. Une image pleine page (papier,
+ombres, reflets) est posée **par-dessus** les cartes : elle est opaque partout sauf dans les blocs, si bien que chaque
+carte apparaît à travers, avec des coins arrondis. Chaque carte reste une carte de mise en page normale : étendue,
+échelle et couches restent modifiables dans le Gestionnaire de mises en page.
 
 ## Captures d'écran
 
-**Les trois types de bordure**, à choisir d'abord (même modèle, même terrain ; le terrain d'exemple est synthétique) :
+**Les cinq modèles** (le terrain d'exemple est synthétique) :
 
-| Bordure translucide | Bordure solide | Bordure d'origine |
+| 1 bloc | 2 blocs | 3 blocs |
 |---|---|---|
-| ![Translucide](docs/images/border_translucent.png) | ![Solide](docs/images/border_solid.png) | ![Origine](docs/images/border_original.png) |
+| ![1 bloc](docs/images/model_1_bloc.png) | ![2 blocs](docs/images/model_2_blocs.png) | ![3 blocs](docs/images/model_3_blocs.png) |
 
-**Autres formes**, sans arrière-plan (seulement les blocs, affichés ici sur fond bleu), et un modèle portrait :
-
-| Rectangles + cercles | 3 cercles | Portrait, 3 blocs |
-|---|---|---|
-| ![Mixte](docs/images/layout_mix_nobg.png) | ![Cercles](docs/images/layout_cercles_nobg.png) | ![Portrait](docs/images/layout_portrait.png) |
+| 4 blocs (bleu) | 3 blocs, portrait |
+|---|---|
+| ![4 blocs](docs/images/model_4_blocs.png) | ![3 blocs portrait](docs/images/model_3_blocs_portrait.png) |
 
 **Le panneau ancré** (bascule français / anglais en haut) et l'onglet **À propos** :
 
@@ -40,21 +38,16 @@ que chaque carte apparaît à travers, avec des coins arrondis. Chaque carte res
 
 - **Panneau ancré** à droite de la fenêtre QGIS, ouvert depuis le bouton de la barre d'outils ou depuis
   *Extensions ▸ Earth Blocks Layout*. Il s'ouvre aussi une fois juste après l'installation.
-- **Trois types de bordure**, à choisir d'abord : un bord de verre **translucide** ou un cadre **solide** sur chaque forme, et la
-  bordure **d'origine** (les toutes premières formes : cinq modèles carrés, beige et bleu).
-- **Lumière et ombre** : ombres portées douces sur chaque forme, avec un **bouton circulaire** pour la direction de la lumière.
-- **18 modèles** : blocs carrés (1, 2, 3, 3 portrait, 4), rectangles horizontaux ou verticaux (1, 2, 4), rectangles mixtes
-  avec carrés ou cercles, et cercles (1, 2, 3), en **beige**, **bleu**, **ardoise**, **sauge** ou **perle**.
-- **Aperçu en direct** de la future mise en page : vos cartes avec les couches choisies, le modèle, la couleur et les textes.
-- **Retirer l'arrière-plan** pour garder seulement le ou les blocs sur une page transparente.
+- **Cinq modèles** : 1 bloc, 2 blocs, 3 blocs, 3 blocs portrait et 4 blocs, en **beige** ou en **bleu**.
+- **Aperçu en direct** de la future mise en page : vos cartes avec les couches choisies, le modèle, la couleur et les
+  textes.
 - **Écraser ou créer** quand une mise en page de l'extension existe déjà dans le projet.
-- **Textes** : titre, sous-titre et crédits, placés au-dessus des blocs quel que soit le modèle.
+- **Textes** : titre, sous-titre et crédits, placés au-dessus des blocs.
 - **Couches par bloc** : chaque bloc affiche toutes les couches visibles du projet, ou une sélection (un onglet par
   bloc). Les listes suivent le projet quand des couches sont ajoutées ou retirées.
-- **Les cartes démarrent sur l'étendue du canevas actuel**, recadrée pour remplir chaque bloc (option dans *Avancé*) ; chacune est une carte de mise en page normale, à régler
-  dans le Gestionnaire de mises en page.
-- **Avancé** : nom de la mise en page (une mise en page du même nom est remplacée après confirmation), largeur de
-  page, marge supplémentaire autour de chaque cadre de carte.
+- **Les cartes démarrent sur l'étendue du canevas actuel**, recadrée pour remplir chaque bloc (option dans *Avancé*) ;
+  chacune est une carte de mise en page normale, à régler dans le Gestionnaire de mises en page.
+- **Avancé** : nom de la mise en page, largeur de page, marge supplémentaire autour de chaque cadre de carte.
 - **Onglet Journal** (enregistrer / copier / effacer) et bouton **Réinitialiser**.
 - **Interface bilingue** (anglais, français) avec une bascule dans le panneau ; le choix est mémorisé.
 - **Suit le thème QGIS** : widgets natifs de QGIS et icônes du thème uniquement.
@@ -66,7 +59,7 @@ que chaque carte apparaît à travers, avec des coins arrondis. Chaque carte res
 | Composant | Version |
 |---|---|
 | QGIS | 3.44 ou plus récent (LTR, Qt5), 4.x (Qt6) |
-| Module d'images Qt WebP | fourni avec QGIS (les images de fond sont en WebP) |
+| Module d'images Qt WebP | fourni avec QGIS (les images sont en WebP) |
 | Python | fourni avec QGIS (aucune installation ni bibliothèque supplémentaire) |
 | Testé sur | QGIS 3.44.15 et 4.0.1, Windows 11 |
 
@@ -92,7 +85,7 @@ l'extension elle-même n'envoie aucune requête.
 
 1. Ouvrez votre projet (MNT, ombrage, palette…) et cadrez la vue dans le canevas principal.
 2. Ouvrez le panneau : bouton de la barre d'outils, ou *Extensions ▸ Earth Blocks Layout*.
-3. Choisissez le **type de bordure** (translucide ou solide), puis le **modèle** et le **thème de couleur** ; saisissez le titre, le sous-titre et les crédits.
+3. Choisissez le **modèle** et la **couleur** ; saisissez le titre, le sous-titre et les crédits.
 4. Au besoin, dans *Couches affichées dans chaque bloc*, choisissez les couches de chaque bloc (sinon toutes les
    couches visibles sont affichées).
 5. Cliquez sur **Créer la mise en page** : elle s'ouvre dans le Gestionnaire de mises en page.

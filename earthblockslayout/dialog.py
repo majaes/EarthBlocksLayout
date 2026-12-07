@@ -11,7 +11,7 @@ from qgis.gui import QgsCollapsibleGroupBox, QgsDoubleSpinBox
 from qgis.PyQt.QtCore import Qt, QTimer, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QIcon, QImageReader, QPainter, QPixmap
 from qgis.PyQt.QtWidgets import (
-    QApplication, QDial, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPushButton, QRadioButton, QScrollArea, QTabWidget, QTextBrowser,
     QTextEdit, QToolButton, QVBoxLayout, QWidget,
 )
@@ -21,8 +21,7 @@ from .preview import LayoutPreview
 from .about import about_html
 from .i18n import tr
 
-SWATCHES = {"beige": QColor(236, 210, 172), "bleu": QColor(70, 105, 160), "ardoise": QColor(34, 41, 56),
-            "sauge": QColor(190, 206, 182), "perle": QColor(236, 239, 245)}
+SWATCHES = {"beige": QColor(236, 210, 172), "bleu": QColor(70, 105, 160)}
 
 
 def _theme_icon(*names):
@@ -108,9 +107,6 @@ class BlockLayers(QWidget):
 
 
 class EarthBlocksPanel(QWidget):
-    LIGHT_DEFAULT_DIAL = 135      # dial position of the default light, from the top left (315 degrees)
-    COMPASS = ["top", "top right", "right", "bottom right", "bottom", "bottom left", "left", "top left"]
-
     def __init__(self, iface, parent=None):
         super().__init__(parent)
         self.iface = iface
@@ -207,54 +203,20 @@ class EarthBlocksPanel(QWidget):
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v.addWidget(self.preview)
 
-        self._label("Border type", v)
-        self.border_combo = QComboBox()
-        for key, _label in presets.BORDERS:
-            self.border_combo.addItem("", key)
-        v.addWidget(self.border_combo)
-
-        self._label("Preset", v)
+        self._label("Model", v)
         self.preset_combo = QComboBox()
         for key, _label in presets.PRESET_LABELS:
             self.preset_combo.addItem("", key)
         self.preset_combo.setCurrentIndex(1)
         v.addWidget(self.preset_combo)
 
-        self._label("Colour theme", v)
+        self._label("Colour", v)
         self.color_combo = QComboBox()
         for key, _label in presets.COLORS:
             pix = QPixmap(16, 16)
             pix.fill(SWATCHES[key])
             self.color_combo.addItem(QIcon(pix), "", key)
         v.addWidget(self.color_combo)
-
-        self.chk_nobg = QCheckBox()
-        self._t(self.chk_nobg.setText, "Remove the background (keep only the blocks)")
-        self._t(self.chk_nobg.setToolTip, "The page and the paper are transparent: only the block(s) remain, ready to be exported with a transparent background.")
-        v.addWidget(self.chk_nobg)
-
-        # light: cast shadow and the direction the light comes from (circular dial)
-        light_row = QHBoxLayout()
-        light_col = QVBoxLayout()
-        self.chk_shadow = QCheckBox()
-        self.chk_shadow.setChecked(True)
-        self._t(self.chk_shadow.setText, "Cast a shadow")
-        self.lbl_light = QLabel()
-        self.lbl_light.setWordWrap(True)
-        light_col.addWidget(self.chk_shadow)
-        light_col.addWidget(self.lbl_light)
-        light_col.addStretch(1)
-        self.dial = QDial()
-        self.dial.setRange(0, 359)
-        self.dial.setWrapping(True)
-        self.dial.setNotchesVisible(True)
-        self.dial.setNotchTarget(45.0)
-        self.dial.setFixedSize(72, 72)
-        self.dial.setValue(self.LIGHT_DEFAULT_DIAL)
-        self._t(self.dial.setToolTip, "Direction of the light: the shadow falls on the opposite side")
-        light_row.addLayout(light_col, 1)
-        light_row.addWidget(self.dial)
-        v.addLayout(light_row)
 
         self.grp_texts = QgsCollapsibleGroupBox()
         self._t(self.grp_texts.setTitle, "Texts")
@@ -370,14 +332,7 @@ class EarthBlocksPanel(QWidget):
         self.btn_reset.clicked.connect(self.reset)
         self.btn_close.clicked.connect(lambda: self.dock.hide() if self.dock is not None else self.close())
         self.preset_combo.currentIndexChanged.connect(self._on_preset_changed)
-        self.border_combo.currentIndexChanged.connect(self._apply_border_constraints)
-        self.border_combo.currentIndexChanged.connect(self._schedule_preview)
         self.color_combo.currentIndexChanged.connect(self._schedule_preview)
-        self.chk_nobg.toggled.connect(self._schedule_preview)
-        self.chk_shadow.toggled.connect(self._schedule_preview)
-        self.chk_shadow.toggled.connect(self.dial.setEnabled)
-        self.dial.valueChanged.connect(self._on_light_changed)
-        self.dial.valueChanged.connect(self._schedule_preview)
         self.chk_fill.toggled.connect(self._schedule_preview)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.textChanged.connect(self._schedule_preview)
@@ -387,8 +342,6 @@ class EarthBlocksPanel(QWidget):
 
     def _apply_static_texts(self):
         """Texts that are not plain setter calls (combo items, placeholders, tab titles, About page)."""
-        for i, (_key, label) in enumerate(presets.BORDERS):
-            self.border_combo.setItemText(i, tr(label))
         for i, (_key, label) in enumerate(presets.PRESET_LABELS):
             self.preset_combo.setItemText(i, tr(label))
         for i, (_key, label) in enumerate(presets.COLORS):
@@ -405,7 +358,6 @@ class EarthBlocksPanel(QWidget):
             w.retranslate()
             self.block_tabs.setTabText(i, tr("Block %d") % (i + 1))
         self.setWindowTitle(tr("Create an Earth Blocks layout"))
-        self._on_light_changed()
 
     def retranslate(self):
         for setter, text in self._tr_items:
@@ -417,34 +369,6 @@ class EarthBlocksPanel(QWidget):
             b.blockSignals(False)
 
     # ---- preview and block tabs ----------------------------------------
-    def light_angle(self):
-        """Direction the light comes from, degrees clockwise from the top (the dial is 0 at the bottom)."""
-        return (self.dial.value() + 180) % 360
-
-    def _apply_border_constraints(self, *_):
-        """The original border exists for the five square presets in beige and blue only, and its image carries its own
-        paper and shadow: other choices are greyed out and the shadow and background options are disabled."""
-        original = self.border_combo.currentData() == "original"
-        for combo, allowed in ((self.preset_combo, presets.ORIGINAL_PRESETS), (self.color_combo, presets.ORIGINAL_COLORS)):
-            model = combo.model()
-            for i in range(combo.count()):
-                item = model.item(i) if hasattr(model, "item") else None
-                if item is not None:
-                    item.setEnabled(not original or combo.itemData(i) in allowed)
-            if original and combo.currentData() not in allowed:
-                for i in range(combo.count()):
-                    if combo.itemData(i) in allowed:
-                        combo.setCurrentIndex(i)
-                        break
-        for widget in (self.chk_nobg, self.chk_shadow):
-            widget.setEnabled(not original)
-        self.dial.setEnabled(not original and self.chk_shadow.isChecked())
-
-    def _on_light_changed(self, *_):
-        angle = self.light_angle()
-        name = self.COMPASS[int(round(angle / 45.0)) % 8]
-        self.lbl_light.setText(tr("Light from the %s") % tr(name))
-
     def _schedule_preview(self, *_):
         self._preview_timer.start(350)   # debounced: typing, panning the canvas...
 
@@ -475,11 +399,7 @@ class EarthBlocksPanel(QWidget):
             extent=canvas.extent(),
             crs=canvas.mapSettings().destinationCrs(),
             layers_per_block=[w.selected_layers() for w in self.block_widgets],
-            transparent_background=self.chk_nobg.isChecked() and self.border_combo.currentData() != "original",
             fill_frames=self.chk_fill.isChecked(),
-            border=self.border_combo.currentData(),
-            shadow=self.chk_shadow.isChecked(),
-            light_angle=self.light_angle(),
         )
 
     def _on_preset_changed(self, *_):
@@ -550,11 +470,7 @@ class EarthBlocksPanel(QWidget):
     def reset(self):
         self.preset_combo.setCurrentIndex(1)
         self.color_combo.setCurrentIndex(0)
-        self.chk_nobg.setChecked(False)
         self.chk_fill.setChecked(True)
-        self.border_combo.setCurrentIndex(0)
-        self.chk_shadow.setChecked(True)
-        self.dial.setValue(self.LIGHT_DEFAULT_DIAL)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
             edit.clear()
         self.name_edit.setText("EarthBlocks")
@@ -613,11 +529,9 @@ class EarthBlocksPanel(QWidget):
             QMessageBox.critical(self, "Earth Blocks Layout", "%s\n%s" % (tr("Could not create the layout"), exc))
             return
         width, height = presets.default_page_size(options.preset, options.width_mm)
-        names = (dict(presets.PRESET_LABELS).get(options.preset, options.preset),
-                 dict(presets.COLORS).get(options.color, options.color),
-                 dict(presets.BORDERS).get(options.border, options.border))
-        message = tr("Layout \"%s\" created (%s, %s, %s): %.0f x %.0f mm") % (
-            (name,) + tuple(tr(n) for n in names) + (width, height))
+        model = "%s, %s" % (tr(dict(presets.PRESET_LABELS).get(options.preset, options.preset)),
+                            tr(dict(presets.COLORS).get(options.color, options.color)))
+        message = tr("Layout \"%s\" created (%s): %.0f x %.0f mm") % (name, model, width, height)
         log.info(message)
         self.iface.messageBar().pushSuccess("Earth Blocks Layout", message)
         self.iface.openLayoutDesigner(layout)

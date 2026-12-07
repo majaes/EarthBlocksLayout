@@ -63,9 +63,9 @@ def about_html(lang):
         tagline=t("Maps in glass blocks lying on paper", "Vos cartes dans des blocs de verre posés sur du papier"),
         ver=t("Version", "Version"),
         version=metadata().get("version", ""),
-        desc=t("Builds ready-to-use print layouts (1 to 4 blocks, five colour themes). The maps stay normal layout maps: "
+        desc=t("Builds ready-to-use print layouts (the original shapes: 1, 2, 3 or 4 blocks, in beige or blue). The maps stay normal layout maps: "
                "adjust extent, scale and layers in the Layout Designer.",
-               "Crée des mises en page prêtes à l'emploi (1 à 4 blocs, cinq thèmes de couleur). Les cartes restent des cartes "
+               "Crée des mises en page prêtes à l'emploi (les formes d'origine : 1, 2, 3 ou 4 blocs, en beige ou bleu). Les cartes restent des cartes "
                "de mise en page normales : réglez étendue, échelle et couches dans le Gestionnaire de mises en page."),
         h_dev=t("Developer", "Développeur"),
         dev=DEVELOPER,
