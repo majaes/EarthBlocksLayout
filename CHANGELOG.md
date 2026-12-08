@@ -3,6 +3,11 @@
 All notable changes to Earth Blocks Layout are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/).
 
+## [0.9.2] - 2026-12-08
+
+### Changed
+- The deprecated `supportsQt6` flag is removed from `metadata.txt` (QGIS 4 compatibility comes from `qgisMaximumVersion`).
+
 ## [0.9.1] - 2026-12-08
 
 ### Changed

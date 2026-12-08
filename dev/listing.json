@@ -218,6 +218,10 @@
     ]
   },
   "releases": {
+    "0.9.2": {
+      "en": "Metadata cleanup.",
+      "fr": "Nettoyage des métadonnées."
+    },
     "0.9.1": {
       "en": "Not experimental any more; Log tab removed.",
       "fr": "Plus expérimental ; onglet Journal retiré."
