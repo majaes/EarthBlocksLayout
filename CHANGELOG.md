@@ -12,6 +12,8 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 - **Round and rectangular models**, each with its own finished image in white, beige and blue (corrected variants of
   the original models, same effects, glow, shadows and texture): 1 to 4 round blocks, 1 to 4 rectangular blocks
   (landscape) and 1 to 3 rectangular blocks (portrait). The square models are the original ones.
+- The text fields (title, subtitle, credits and the description of each block) are **filled by default** with example
+  texts, in the language of the panel, until you edit them.
 - **White paper** for every model, and it is the new default (the original square models get a whitened beige paper).
 
 ### Changed

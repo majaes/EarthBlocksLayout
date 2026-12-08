@@ -117,6 +117,10 @@ FR = {
     "Layers shown in each block": "Couches affichées dans chaque bloc",
     "Block %d": "Bloc %d",
     "Description": "Description",
+    "General description": "Description générale",
+    "Coordinate system; Data source; Made by ...; City, month year":
+        "Système de coordonnées ; Source des données ; Réalisé par ... ; Ville, mois année",
+    "Block %d description": "Description bloc%d",
     "Description of each block": "Description de chaque bloc",
     "Shown above each block. On the models with 4 blocks (2 x 2) it is shown to the left of the blocks of the left "
     "column and to the right of those of the right column.":

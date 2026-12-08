@@ -234,6 +234,8 @@ class EarthBlocksPanel(QWidget):
                                 (self.lbl_credits, "Credits", self.credits_edit)):
             self._t(lbl.setText, text)
             form.addRow(lbl, edit)
+        for edit, key in ((self.title_edit, "title"), (self.subtitle_edit, "subtitle"), (self.credits_edit, "credits")):
+            self._set_default(edit, key)
         v.addWidget(self.grp_texts)
 
         self.grp_desc = QgsCollapsibleGroupBox()          # one description per block (models with several blocks)
@@ -355,6 +357,22 @@ class EarthBlocksPanel(QWidget):
         self.margin_spin.valueChanged.connect(self._schedule_preview)
         self._apply_static_texts()
 
+    def _default_text(self, key):
+        """Default content of a text field, in the current language."""
+        if isinstance(key, int):
+            return tr("Block %d description") % (key + 1)
+        return tr({"title": "Map title", "subtitle": "General description",
+                   "credits": "Coordinate system; Data source; Made by ...; City, month year"}[key])
+
+    def _set_default(self, edit, key):
+        """Fills a field with its default text; it follows the language until the user edits it."""
+        edit.setProperty("default_key", key)
+        edit.setProperty("auto", True)
+        edit.setText(self._default_text(key))
+        if not edit.property("tracked"):
+            edit.setProperty("tracked", True)
+            edit.textEdited.connect(lambda _text, e=edit: e.setProperty("auto", False))
+
     def _apply_static_texts(self):
         """Texts that are not plain setter calls (combo items, placeholders, tab titles, About page)."""
         for i, (_key, label) in enumerate(presets.PRESET_LABELS):
@@ -363,6 +381,9 @@ class EarthBlocksPanel(QWidget):
         self.title_edit.setPlaceholderText(tr("Map title"))
         self.subtitle_edit.setPlaceholderText(tr("Subtitle text"))
         self.credits_edit.setPlaceholderText(tr("Data: ... - Made by: ..."))
+        for edit in [self.title_edit, self.subtitle_edit, self.credits_edit] + self.desc_edits:
+            if edit.property("auto"):          # still the default text: follow the language
+                edit.setText(self._default_text(edit.property("default_key")))
         self.width_spin.setSpecialValueText(tr("default"))
         self.tabs.setTabText(0, tr("Settings"))
         self.tabs.setTabText(1, tr("Log"))
@@ -446,13 +467,17 @@ class EarthBlocksPanel(QWidget):
 
     def _rebuild_descriptions(self, count):
         """One description field per block, only when the model has several blocks; texts are kept."""
-        previous = [edit.text() for edit in self.desc_edits]
+        previous = [(edit.text(), edit.property("auto")) for edit in self.desc_edits]
         while self.desc_form.rowCount():
             self.desc_form.removeRow(0)
         self.desc_edits, self.desc_labels = [], []
         if count > 1:
             for i in range(count):
-                label, edit = QLabel(tr("Block %d") % (i + 1)), QLineEdit(previous[i] if i < len(previous) else "")
+                label, edit = QLabel(tr("Block %d") % (i + 1)), QLineEdit()
+                self._set_default(edit, i)
+                if i < len(previous):      # keep what was typed (or the default) when the model changes
+                    edit.setText(previous[i][0])
+                    edit.setProperty("auto", previous[i][1])
                 edit.setPlaceholderText(tr("Description"))
                 edit.textChanged.connect(self._schedule_preview)
                 self.desc_form.addRow(label, edit)
@@ -518,7 +543,7 @@ class EarthBlocksPanel(QWidget):
         self.color_slider.setValue(0)
         self.chk_fill.setChecked(True)
         for edit in (self.title_edit, self.subtitle_edit, self.credits_edit):
-            edit.clear()
+            self._set_default(edit, edit.property("default_key"))
         self.name_edit.setText("EarthBlocks")
         self.width_spin.setValue(0)
         self.margin_spin.setValue(0)
