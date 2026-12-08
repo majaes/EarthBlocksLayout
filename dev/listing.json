@@ -218,6 +218,10 @@
     ]
   },
   "releases": {
+    "0.9.1": {
+      "en": "No longer experimental.",
+      "fr": "N'est plus expérimental."
+    },
     "0.9.0": {
       "en": "16 models, white paper, block descriptions.",
       "fr": "16 modèles, papier blanc, description des blocs."

@@ -3,6 +3,11 @@
 All notable changes to Earth Blocks Layout are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/).
 
+## [0.9.1] - 2026-12-08
+
+### Changed
+- The plugin is no longer flagged experimental: it shows in QGIS without ticking *Show experimental plugins*.
+
 ## [0.9.0] - 2026-12-08
 
 ### Added
