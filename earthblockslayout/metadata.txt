@@ -2,7 +2,6 @@
 name=Earth Blocks Layout
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
-supportsQt6=True
 description=Print layouts: your maps in glass blocks on paper
 about=Earth Blocks Layout creates ready-to-use print layouts in which your maps appear inside rounded, glass-like blocks lying on a sheet of paper. Choose a model (square, round or rectangular, 1 to 4 blocks, landscape or portrait) and a paper colour (white, beige or blue) with a slider, type a title, a subtitle, credits and a description of each block, optionally pick the layers shown in each block, and the plugin builds the layout from the current map canvas, with a live preview in the panel. A full-page image with transparent windows is placed above the map frames, so the maps show through the blocks with rounded corners, shadows and reflections. Each map stays a normal layout map: change its extent, scale or layers in the Layout Designer. Works with QGIS 3.44+ (Qt5) and QGIS 4.x (Qt6). The interface is available in English and French. Inspired by the ArcGIS Pro "Earth Blocks" project by John Nelson (independent implementation, not affiliated).
 version=0.9.1
