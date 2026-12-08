@@ -57,7 +57,7 @@ Before a release also check the dialog by hand on QGIS 3.44 (Qt5) and QGIS 4 (Qt
 2. `python dev/build_zip.py` (check the size stays under 25 MB).
 3. Commit (`Release x.y.z`), tag `vx.y.z`, push the commit and the tag: the workflow publishes the GitHub release.
 4. Upload the zip on <https://plugins.qgis.org/plugins/add/> (OSGeo account) and on the anbmng.com admin.
-5. Keep `experimental=True` until the plugin has been tested by more users.
+5. `experimental=False` since 0.9.0 (the plugin shows in QGIS without ticking "Show experimental plugins").
 
 ## Conventions
 
