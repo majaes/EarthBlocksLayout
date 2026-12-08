@@ -3,7 +3,7 @@
 All notable changes to Earth Blocks Layout are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.9.0] - 2026-12-08
 
 ### Added
 - **Description of each block** for the models with several blocks: a text field per block in the panel, shown

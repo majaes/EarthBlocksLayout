@@ -11,8 +11,8 @@
       "features_title": "Features",
       "features": [
         {
-          "title": "Five models",
-          "text": "1, 2, 3, 3 portrait and 4 blocks, in beige or blue."
+          "title": "Sixteen models",
+          "text": "square, round and rectangular, 1 to 4 blocks, on white, beige or blue paper (colour slider)."
         },
         {
           "title": "Live preview",
@@ -20,7 +20,7 @@
         },
         {
           "title": "Texts",
-          "text": "title, subtitle and credits, placed above the blocks."
+          "text": "title, subtitle and credits, plus a description above each block (beside the blocks on 4 block models)."
         },
         {
           "title": "Layers per block",
@@ -52,8 +52,8 @@
       "features_title": "Fonctionnalités",
       "features": [
         {
-          "title": "Cinq modèles",
-          "text": "1, 2, 3, 3 portrait et 4 blocs, en beige ou bleu."
+          "title": "Seize modèles",
+          "text": "carrés, ronds et rectangles, de 1 à 4 blocs, sur papier blanc, beige ou bleu (curseur de couleur)."
         },
         {
           "title": "Aperçu en direct",
@@ -61,7 +61,7 @@
         },
         {
           "title": "Textes",
-          "text": "titre, sous-titre et crédits, placés au-dessus des blocs."
+          "text": "titre, sous-titre et crédits, plus une description au-dessus de chaque bloc (à côté des blocs sur les modèles à 4 blocs)."
         },
         {
           "title": "Couches par bloc",
@@ -143,7 +143,7 @@
       },
       {
         "q": "Which models are available?",
-        "a": "Five models: 1, 2, 3, 3 portrait and 4 blocks, in beige or blue."
+        "a": "Sixteen models: 1 to 4 round blocks, 1 to 4 rectangular blocks (landscape), 1 to 3 rectangular blocks (portrait) and the 5 original square models, on white (default), beige or blue paper."
       }
     ],
     "fr": [
@@ -201,7 +201,7 @@
       },
       {
         "q": "Quels modèles sont disponibles ?",
-        "a": "Cinq modèles : 1, 2, 3, 3 portrait et 4 blocs, en beige ou bleu."
+        "a": "Seize modèles : 1 à 4 blocs ronds, 1 à 4 blocs rectangles (paysage), 1 à 3 blocs rectangles (portrait) et les 5 modèles carrés d'origine, sur papier blanc (par défaut), beige ou bleu."
       }
     ]
   },
@@ -218,6 +218,10 @@
     ]
   },
   "releases": {
+    "0.9.0": {
+      "en": "16 models, white paper, block descriptions.",
+      "fr": "16 modèles, papier blanc, description des blocs."
+    },
     "0.8.0": {
       "en": "Only the original models remain.",
       "fr": "Seuls les modèles d'origine sont conservés."

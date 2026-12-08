@@ -5,7 +5,7 @@ sur une feuille de papier texturée, en un clic, avec un aperçu en direct du mo
 
 ![QGIS 3.44+ / 4.x](https://img.shields.io/badge/QGIS-3.44%2B%20%7C%204.x-589632?logo=qgis&logoColor=white)
 ![Licence : GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue)
-![Version](https://img.shields.io/badge/version-0.8.0-orange)
+![Version](https://img.shields.io/badge/version-0.9.0-orange)
 ![Langues : EN / FR](https://img.shields.io/badge/UI-English%20%7C%20Fran%C3%A7ais-lightgrey)
 
 *[English version](README.md)*
@@ -38,11 +38,11 @@ carte apparaît à travers, avec des coins arrondis. Chaque carte reste une cart
 
 - **Panneau ancré** à droite de la fenêtre QGIS, ouvert depuis le bouton de la barre d'outils ou depuis
   *Extensions ▸ Earth Blocks Layout*. Il s'ouvre aussi une fois juste après l'installation.
-- **Cinq modèles** : 1 bloc, 2 blocs, 3 blocs, 3 blocs portrait et 4 blocs, en **beige** ou en **bleu**.
+- **Seize modèles** : carrés (ceux d'origine), ronds et rectangles, de 1 à 4 blocs, paysage ou portrait, sur papier **blanc** (par défaut), **beige** ou **bleu** choisi avec un curseur.
 - **Aperçu en direct** de la future mise en page : vos cartes avec les couches choisies, le modèle, la couleur et les
   textes.
 - **Écraser ou créer** quand une mise en page de l'extension existe déjà dans le projet.
-- **Textes** : titre, sous-titre et crédits, placés au-dessus des blocs.
+- **Textes** : titre, sous-titre et crédits, plus une description au-dessus de chaque bloc (à côté des blocs sur les modèles à 4 blocs) ; les champs sont préremplis avec des textes d'exemple.
 - **Couches par bloc** : chaque bloc affiche toutes les couches visibles du projet, ou une sélection (un onglet par
   bloc). Les listes suivent le projet quand des couches sont ajoutées ou retirées.
 - **Les cartes démarrent sur l'étendue du canevas actuel**, recadrée pour remplir chaque bloc (option dans *Avancé*) ;
