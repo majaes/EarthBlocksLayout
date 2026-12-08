@@ -18,7 +18,7 @@ experimental=False
 deprecated=False
 hasProcessingProvider=no
 changelog=0.9.1
-    * No longer flagged experimental.
+    * No longer flagged experimental; the Log tab is removed.
     0.9.0
     * 16 models (square, round, rectangular), white paper, colour slider, description of each block.
     0.8.0

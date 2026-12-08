@@ -48,7 +48,7 @@ stays a normal layout map, so extent, scale and layers remain editable in the La
 - **Maps start on the current canvas extent**, cropped to fill each block (option in *Advanced*); each one is a normal
   layout map to adjust in the Layout Designer.
 - **Advanced**: layout name, page width, extra margin around each map frame.
-- **Log tab** (save / copy / clear) and a **Reset** button.
+- A **Reset** button.
 - **Bilingual interface** (English, French) with a toggle in the panel; the choice is remembered.
 - **Follows the QGIS theme**: native QGIS widgets and theme icons only.
 - **Optional update channel** (About tab, off by default): adds the anbmng.com plugin repository to QGIS so it reports

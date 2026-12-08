@@ -7,6 +7,7 @@ All notable changes to Earth Blocks Layout are documented here. The format follo
 
 ### Changed
 - The plugin is no longer flagged experimental: it shows in QGIS without ticking *Show experimental plugins*.
+- The **Log** tab of the panel is removed (messages still go to the QGIS *Log Messages* panel).
 
 ## [0.9.0] - 2026-12-08
 

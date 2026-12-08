@@ -219,8 +219,8 @@
   },
   "releases": {
     "0.9.1": {
-      "en": "No longer experimental.",
-      "fr": "N'est plus expérimental."
+      "en": "Not experimental any more; Log tab removed.",
+      "fr": "Plus expérimental ; onglet Journal retiré."
     },
     "0.9.0": {
       "en": "16 models, white paper, block descriptions.",

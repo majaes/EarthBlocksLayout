@@ -4,16 +4,16 @@
 """Earth Blocks Layout panel, hosted in a QgsDockWidget docked on the right of the QGIS window.
 
 Native QGIS widgets and theme icons only (no custom stylesheet), so the panel follows the QGIS theme.
-Tabs: Settings, Log, About (with the optional update repository)."""
+Tabs: Settings, About (with the optional update repository)."""
 
 from qgis.core import QgsApplication, QgsMapLayer, QgsProject
 from qgis.gui import QgsCollapsibleGroupBox, QgsDoubleSpinBox
 from qgis.PyQt.QtCore import Qt, QTimer, pyqtSignal
-from qgis.PyQt.QtGui import QColor, QIcon, QImageReader, QPainter, QPixmap
+from qgis.PyQt.QtGui import QColor, QIcon, QImageReader, QPixmap
 from qgis.PyQt.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QButtonGroup, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPushButton, QRadioButton, QScrollArea, QSlider, QTabWidget, QTextBrowser,
-    QTextEdit, QToolButton, QVBoxLayout, QWidget,
+    QVBoxLayout, QWidget,
 )
 
 from . import builder, i18n, log, presets, updates
@@ -30,18 +30,6 @@ def _theme_icon(*names):
         if not icon.isNull():
             return icon
     return QIcon()
-
-
-def _tool_button(icon_names, fallback_text, tooltip=""):
-    button = QToolButton()
-    icon = _theme_icon(*icon_names)
-    if icon.isNull():
-        button.setText(fallback_text)
-    else:
-        button.setIcon(icon)
-    button.setToolTip(tooltip)
-    button.setAutoRaise(True)
-    return button
 
 
 class BlockLayers(QWidget):
@@ -127,7 +115,6 @@ class EarthBlocksPanel(QWidget):
         canvas.layersChanged.connect(self._schedule_preview)
         self._schedule_preview()
         i18n.add_listener(self.retranslate)
-        log.add_listener(self._on_log)
         # the layer lists follow the project (debounced: several layers are often added at once)
         self._project_timer = QTimer(self)
         self._project_timer.setSingleShot(True)
@@ -167,7 +154,6 @@ class EarthBlocksPanel(QWidget):
             except (TypeError, RuntimeError):
                 pass
         i18n.remove_listener(self.retranslate)
-        log.remove_listener(self._on_log)
 
     # ---- UI ----------------------------------------------------------------
     def _build(self):
@@ -280,29 +266,6 @@ class EarthBlocksPanel(QWidget):
         v.addStretch(1)
         self.tabs.addTab(scroll, "")
 
-        # Log tab
-        page_log = QWidget()
-        lv = QVBoxLayout(page_log)
-        lv.setContentsMargins(0, 0, 0, 0)
-        self.log = QTextEdit()
-        self.log.setReadOnly(True)
-        lv.addWidget(self.log, 1)
-        tb = QHBoxLayout()
-        tb.addStretch(1)
-        self.btn_log_save = _tool_button(["/mActionFileSave.svg"], "S")
-        self.btn_log_copy = _tool_button(["/mActionEditCopy.svg"], "C")
-        self.btn_log_clear = _tool_button(["/console/iconClearConsole.svg", "/mActionDeleteSelected.svg"], "X")
-        self._t(self.btn_log_save.setToolTip, "Save the log to a file")
-        self._t(self.btn_log_copy.setToolTip, "Copy the log to the clipboard")
-        self._t(self.btn_log_clear.setToolTip, "Clear the log")
-        for b in (self.btn_log_save, self.btn_log_copy, self.btn_log_clear):
-            tb.addWidget(b)
-        lv.addLayout(tb)
-        self.tabs.addTab(page_log, "")
-        self.btn_log_save.clicked.connect(self._save_log)
-        self.btn_log_copy.clicked.connect(lambda: QApplication.clipboard().setText(self.log.toPlainText()))
-        self.btn_log_clear.clicked.connect(self.log.clear)
-
         # About tab
         page_about = QWidget()
         abv = QVBoxLayout(page_about)
@@ -386,8 +349,7 @@ class EarthBlocksPanel(QWidget):
                 edit.setText(self._default_text(edit.property("default_key")))
         self.width_spin.setSpecialValueText(tr("default"))
         self.tabs.setTabText(0, tr("Settings"))
-        self.tabs.setTabText(1, tr("Log"))
-        self.tabs.setTabText(2, tr("About"))
+        self.tabs.setTabText(1, tr("About"))
         self.about.setHtml(about_html(i18n.language()))
         for i, w in enumerate(self.block_widgets):
             w.retranslate()
@@ -515,16 +477,6 @@ class EarthBlocksPanel(QWidget):
         layers = self._project_layers()
         for w in self.block_widgets:
             w.fill(layers)
-
-    # ---- log -------------------------------------------------------------
-    def _on_log(self, line):
-        self.log.append(line)
-
-    def _save_log(self):
-        path, _ = QFileDialog.getSaveFileName(self, tr("Save the log"), "earthblockslayout.log", "*.log *.txt")
-        if path:
-            with open(path, "w", encoding="utf8") as f:
-                f.write(self.log.toPlainText())
 
     # ---- updates ---------------------------------------------------------
     def _on_updates_toggled(self, checked):

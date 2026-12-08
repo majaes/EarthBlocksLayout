@@ -14,7 +14,7 @@ earthblockslayout/    the plugin (what gets installed)
   updates.py          optional anbmng.com plugin repository registration (QgsSettings only)
   about.py            About tab content (HTML, EN/FR)
   i18n.py             English/French strings, EN/FR switch and listeners
-  log.py              QGIS message log + panel Log tab
+  log.py              QGIS message log (Log Messages panel)
   tint.py             whitens the paper of the original models (numpy)
   backgrounds/        full-page WebP images with alpha: orig_<model>_<beige|bleu>.webp (original square models) and
                       shape_<shape>[_n]_<white|beige|bleu>.webp (round and rectangular models, 33 files)

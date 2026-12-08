@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 ANABA MANGA
 """Logging helper: writes to the QGIS message log (Log Messages panel > Earth Blocks Layout) and to the panel's
-Log tab, through listeners."""
+optional listeners."""
 
 import time
 

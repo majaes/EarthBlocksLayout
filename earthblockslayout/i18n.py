@@ -63,7 +63,6 @@ FR = {
     "Earth Blocks Layout": "Earth Blocks Layout",
     "Create an Earth Blocks layout": "Créer une mise en page Earth Blocks",
     "Settings": "Paramètres",
-    "Log": "Journal",
     "About": "À propos",
     "Create layout": "Créer la mise en page",
     "Create the layout from the current map canvas": "Crée la mise en page depuis le canevas actuel",
@@ -140,10 +139,6 @@ FR = {
     "Background image not found: %s": "Image de fond introuvable : %s",
     "This QGIS cannot read WebP images, which the overlay images need (Qt WebP plugin).":
         "Ce QGIS ne sait pas lire les images WebP nécessaires aux images de fond (module Qt WebP).",
-    "Save the log to a file": "Enregistrer le journal dans un fichier",
-    "Copy the log to the clipboard": "Copier le journal dans le presse-papiers",
-    "Clear the log": "Effacer le journal",
-    "Save the log": "Enregistrer le journal",
     # updates
     "Updates from anbmng.com (optional)": "Mises à jour depuis anbmng.com (facultatif)",
     "Adds the anbmng.com plugin repository to QGIS (Plugins > Manage and Install Plugins > Settings): QGIS then "

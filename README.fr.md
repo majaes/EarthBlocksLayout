@@ -50,7 +50,7 @@ carte apparaît à travers, avec des coins arrondis. Chaque carte reste une cart
 - **Les cartes démarrent sur l'étendue du canevas actuel**, recadrée pour remplir chaque bloc (option dans *Avancé*) ;
   chacune est une carte de mise en page normale, à régler dans le Gestionnaire de mises en page.
 - **Avancé** : nom de la mise en page, largeur de page, marge supplémentaire autour de chaque cadre de carte.
-- **Onglet Journal** (enregistrer / copier / effacer) et bouton **Réinitialiser**.
+- Un bouton **Réinitialiser**.
 - **Interface bilingue** (anglais, français) avec une bascule dans le panneau ; le choix est mémorisé.
 - **Suit le thème QGIS** : widgets natifs de QGIS et icônes du thème uniquement.
 - **Canal de mise à jour facultatif** (onglet À propos, désactivé par défaut) : ajoute le dépôt de plugins
