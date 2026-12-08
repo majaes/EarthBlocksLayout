@@ -18,15 +18,17 @@ carte apparaît à travers, avec des coins arrondis. Chaque carte reste une cart
 
 ## Captures d'écran
 
-**Les cinq modèles** (le terrain d'exemple est synthétique) :
+**Les seize modèles** (le terrain d'exemple est synthétique ; les modèles carrés sont les modèles d'origine) :
 
-| 1 bloc | 2 blocs | 3 blocs |
-|---|---|---|
-| ![1 bloc](docs/images/model_1_bloc.png) | ![2 blocs](docs/images/model_2_blocs.png) | ![3 blocs](docs/images/model_3_blocs.png) |
+![Tous les modèles](docs/images/models_overview.jpg)
 
-| 4 blocs (bleu) | 3 blocs, portrait |
+| 4 blocs ronds (descriptions à côté des blocs) | 3 blocs rectangles |
 |---|---|
-| ![4 blocs](docs/images/model_4_blocs.png) | ![3 blocs portrait](docs/images/model_3_blocs_portrait.png) |
+| ![4 blocs ronds](docs/images/model_shape_circle_4.jpg) | ![3 blocs rectangles](docs/images/model_shape_rect_h_3.jpg) |
+
+**Trois couleurs de papier** (blanc par défaut, beige, bleu), choisies avec un curseur :
+
+![Blanc, beige et bleu](docs/images/colours.jpg)
 
 **Le panneau ancré** (bascule français / anglais en haut) et l'onglet **À propos** :
 

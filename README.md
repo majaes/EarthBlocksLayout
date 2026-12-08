@@ -17,15 +17,17 @@ stays a normal layout map, so extent, scale and layers remain editable in the La
 
 ## Screenshots
 
-**The five models** (the example terrain is synthetic):
+**The sixteen models** (the example terrain is synthetic; the square ones are the original models):
 
-| 1 block | 2 blocks | 3 blocks |
-|---|---|---|
-| ![1 block](docs/images/model_1_bloc.png) | ![2 blocks](docs/images/model_2_blocs.png) | ![3 blocks](docs/images/model_3_blocs.png) |
+![All the models](docs/images/models_overview.jpg)
 
-| 4 blocks (blue) | 3 blocks, portrait |
+| 4 round blocks (descriptions beside the blocks) | 3 rectangular blocks |
 |---|---|
-| ![4 blocks](docs/images/model_4_blocs.png) | ![3 blocks portrait](docs/images/model_3_blocs_portrait.png) |
+| ![4 round blocks](docs/images/model_shape_circle_4.jpg) | ![3 rectangular blocks](docs/images/model_shape_rect_h_3.jpg) |
+
+**Three paper colours** (white by default, beige, blue), chosen with a slider:
+
+![White, beige and blue](docs/images/colours.jpg)
 
 **The docked panel** (English / French toggle at the top) and the **About** tab:
 
