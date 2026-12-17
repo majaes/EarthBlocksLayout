@@ -8,8 +8,8 @@ Tabs: Settings, About (with the optional update repository)."""
 
 from qgis.core import QgsApplication, QgsMapLayer, QgsProject
 from qgis.gui import QgsCollapsibleGroupBox, QgsDoubleSpinBox
-from qgis.PyQt.QtCore import Qt, QTimer, pyqtSignal
-from qgis.PyQt.QtGui import QColor, QIcon, QImageReader, QPixmap
+from qgis.PyQt.QtCore import Qt, QTimer, QUrl, pyqtSignal
+from qgis.PyQt.QtGui import QColor, QDesktopServices, QIcon, QImageReader, QPixmap
 from qgis.PyQt.QtWidgets import (
     QButtonGroup, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPushButton, QRadioButton, QScrollArea, QSlider, QTabWidget, QTextBrowser,
@@ -21,6 +21,7 @@ from .preview import LayoutPreview
 from .about import about_html
 from .i18n import tr
 
+SUPPORT_URL = "https://boutique.anbmng.com/prd_aqlibv1z"     # donation page, opened in the web browser
 SWATCHES = {"white": QColor(250, 250, 250), "beige": QColor(236, 210, 172), "bleu": QColor(70, 105, 160)}
 
 
@@ -303,8 +304,8 @@ class EarthBlocksPanel(QWidget):
         # support button, inactive until the donation page exists (same as the author's other plugins)
         self.btn_support = QPushButton()
         self._t(self.btn_support.setText, "Support Earth Blocks Layout")
-        self._t(self.btn_support.setToolTip, "Coming soon: support the development of Earth Blocks Layout")
-        self.btn_support.setEnabled(False)
+        self._t(self.btn_support.setToolTip, "Opens the donation page in your web browser (nothing is sent by the plugin)")
+        self.btn_support.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(SUPPORT_URL)))
         root.addWidget(self.btn_support)
 
         self.btn_create.clicked.connect(self.create_layout)

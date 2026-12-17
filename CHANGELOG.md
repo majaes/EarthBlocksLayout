@@ -3,6 +3,11 @@
 All notable changes to Earth Blocks Layout are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses [semantic versioning](https://semver.org/).
 
+## [0.9.3] - 2026-12-17
+
+### Changed
+- The **Support Earth Blocks Layout** button is active: it opens the donation page (https://boutique.anbmng.com/prd_aqlibv1z) in the web browser. Nothing is stored or sent by the plugin.
+
 ## [0.9.2] - 2026-12-08
 
 ### Changed
